@@ -1,6 +1,6 @@
-# hellonurse
+# kevin
 
-RatRig V-Minion, cartesian.
+RatRig V-Minion, cartesian. Named `hellonurse` until 2026-11-28; the files were `printer-hellonurse.cfg`, `toolhead-hellonurse.cfg` and `docs/hellonurse.md`, and older commits and pull requests use that name.
 
 **Everything here is read from the config files and their history. The machine has not been inspected live.** As of 2026-11-28 it has its three axis motors and, by the owner's account, a BTT SKR Mini E3 V3.0, but no host computer and no wiring; the owner plans to bring it back on a Raspberry Pi Zero 2.
 
@@ -80,8 +80,8 @@ Sources, read 2026-11-28: BigTreeTech's `BTT E3 SKR MINI V3.0_PIN.pdf` and V3.0 
 
 ## Config files
 
-- `printer-hellonurse.cfg`: frame and machine in one file, including its own `_Printer_Variables`.
-- `toolhead-hellonurse.cfg`
+- `printer-kevin.cfg`: frame and machine in one file, including its own `_Printer_Variables`.
+- `toolhead-kevin.cfg`
 - Shared macro files. The host's `printer.cfg` has not been read, so the exact include list is unverified.
 
 ## Behaviour inherited from shared files
