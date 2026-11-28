@@ -265,7 +265,7 @@ State at the end of 2026-11-28:
 - `startupinit: True` and `warmonboot: 1`: every Klipper start heats to 185/50°C, homes, and sweeps the bed.
 - It has no `_CLIENT_VARIABLE` section. Since 2026-11-22 the shared macros no longer override `PAUSE`, `RESUME` and `CANCEL_PRINT`, so this printer gets Mainsail's defaults with no LED changes on pause or cancel.
 - The shared idle timeout's paused branch sets Mainsail's `idle_state` variable on `RESUME`. That needs a reasonably current `mainsail.cfg` on the host. Unverified here.
-- `Z position_min` is -5 with the probe as Z endstop. Worth reviewing in the light of the thebrain incident.
+- `Z position_min` is -1 (was -5 until 2026-11-28). With the probe offset calibrated, Z0 is the bed surface, so this number is how far a probing or printing move could push the nozzle into the bed if something goes wrong; the mounts compress by more than that. It has to stay below zero because the mesh and small offset tweaks take the first layer slightly negative in places. It does not limit Z homing itself, which runs until the probe triggers; Klipper's BLTouch check before each deployment is what guards that.
 
 ## To check when someone is at the machine
 
