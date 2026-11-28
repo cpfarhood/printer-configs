@@ -67,6 +67,26 @@ On the Pi: remove `console=serial0,115200` from `cmdline.txt`, move Bluetooth of
 
 Sources, read 2026-11-28: BigTreeTech's `BTT E3 SKR MINI V3.0_PIN.pdf` and V3.0 user manual, Klipper's `generic-bigtreetech-skr-mini-e3-v3.0.cfg`, and this repository's history of the file.
 
+## Sensorless homing
+
+X and Y home on the TMC2209 stall signal at 40 mm/s with no retract. Measured on 2026-11-28 on this board at 0.6 A, by homing from 30 mm away and counting how far the motor was driven before the signal fired (the difference from 30 mm is how far it ground against the end; one skipped step of these 0.9° motors is 0.4 mm):
+
+| `driver_SGTHRS` | X | Y |
+|---|---|---|
+| 165 and above | fires within 1 to 2 mm of starting | fires within 1 to 2 mm of starting |
+| 162 | fired early once, mid-travel | not tried |
+| 160 | not tried | homes, 0.3 mm over |
+| 150 to 159 | homes, 0 to 0.6 mm over | homes, 0.1 to 0.4 mm over |
+| 140 to 147 | homes, 0.4 mm over | homes, 0.4 mm over |
+| 135 to 138 | 0.8 mm over; the owner heard about three skips at 135 | 1.2 mm over |
+| 130 | not tried | 1.6 mm over |
+
+- **X is set to 150** (was 135, tuned on the other board). Eight homes at 150, three of them from 150 mm away, all finished within 0.4 mm with no early trigger.
+- **Y stays at 145.** Five homes, two from 150 mm away, each 0.4 mm over.
+- The usable window is about 20 counts wide on both axes. If homing starts stopping short or grinding again, repeat the sweep: `~/sg_sweep.py <x|y> <distance> <values...>` on the host sets each value live with `SET_TMC_FIELD`, homes, and prints the distance driven. It suppresses the `safe_z_home` lift, so Z does not move.
+- Both ends were confirmed only by the owner's report that X reached its end. Which physical end each axis homes to has not been written down.
+
+
 ## Limits and geometry
 
 | Setting | Value |
