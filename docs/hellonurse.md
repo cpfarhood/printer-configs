@@ -124,7 +124,7 @@ State at the end of 2026-11-28:
 - **The config loads offline** against the firmware built above (Klipper's batch mode, the method in `thebrain.md`): every pin in the converted config exists on this board's processor and no option is rejected by mainline Klipper. That says nothing about whether the wires are on those pins.
 - **The mainboard has not answered.** A firmware identity query on the serial link at 250000 baud timed out while the power relay was off. Not yet tried with the printer powered. What firmware the board carries is unknown; if it is not a Klipper build for this serial port and speed, it needs the image above from an SD card (`scripts/flash-sdcard.sh` can do it over the link only if a Klipper build already answers and a card is in the slot).
 - **The power relay is off** and has not been switched by the new host. With `klipper` bound to the relay in Moonraker, the Klipper service stays stopped until the printer is powered on.
-- **The host had no route to the internet.** Every outbound connection timed out, so the repositories and the plugin were copied over from another computer. `git pull`, Moonraker's update manager and package installs will not work until that changes.
+- **The host had no route to the internet during the install.** Every outbound connection timed out, so the repositories and the plugin were copied over from another computer. The owner opened it up later the same day; `git fetch` from GitHub and the package mirrors answer now.
 - The camera service fails to start; no camera has been set up.
 
 ## Behaviour inherited from shared files
