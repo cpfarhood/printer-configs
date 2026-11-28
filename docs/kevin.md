@@ -115,7 +115,7 @@ The host's `printer.cfg` includes, in order:
 After the includes it carries a bring-up block, to be removed piece by piece:
 
 - `[gcode_macro _Printer_Variables]` with `variable_startupinit: False`, so a Klipper start does not heat, home or sweep the bed.
-- **`[bltouch] z_offset: 0`**, a placeholder. Klipper will not start without a value, and the one the old host had saved is gone: it was never in this repository. 0 leaves the nozzle above the bed by the probe's trigger height, which is the safe side. Replace it with `PROBE_CALIBRATE` and `SAVE_CONFIG` before printing.
+- An empty `[bltouch]` stub: the placeholder `z_offset: 0` that sat here was replaced by the measured value on 2026-11-28 (see "Bring-up results").
 - The placeholder PID values that sat here were replaced by `PID_CALIBRATE` on 2026-11-28; `SAVE_CONFIG` commented them out. The empty `[extruder]` and `[heater_bed]` stubs can be deleted.
 
 ## Bring-up results, 2026-11-28
@@ -136,11 +136,14 @@ Everything below was measured from the host. The owner was at the machine and co
 | Unload button | Works. `UNLOAD_FILAMENT` heats the hotend to 185°C first (about 45 s from cold) and only then retracts, so nothing seems to happen at first. |
 | Extruder | Retracted 105 mm on unload and took a 30 mm extrude at 200°C without an error. What came out of the nozzle was not looked at. |
 
-These two sets of values live only in the `SAVE_CONFIG` block of the host's `printer.cfg`. If the host is rebuilt, type them back in from here.
+**Probe Z offset: 3.249 mm**, set by the owner with a paper test on 2026-11-28 (bed at 60°C, nozzle at 150°C, bed centre). Not yet confirmed by a first layer.
+
+The PID values and the Z offset live only in the `SAVE_CONFIG` block of the host's `printer.cfg`. If the host is rebuilt, type them back in from here. A saved `[bed_mesh default]` profile sits there too; nothing loads it, since every print takes its own mesh.
+
+`SAVE_CONFIG` with the heaters on leaves Klipper in an error state ("Can not update MCU 'mcu' config as it is shutdown"): the board shuts itself down when the host stops talking to it mid-heat. A `RESTART` or `FIRMWARE_RESTART` clears it; nothing is lost.
 
 Not done:
 
-- **Probe Z offset.** Needs a paper test at the nozzle.
 - **A print.**
 - **The bed's tilt**, if it is wanted out mechanically: see "The bed's tilt". The mesh handles it as it is.
 - Which physical end X and Y home to, by eye.
@@ -267,7 +270,6 @@ State at the end of 2026-11-28:
 ## To check when someone is at the machine
 
 - That nothing depended on the old bed `min_temp` of -130: with 0, a room below freezing stops Klipper, as the hotend's limit of 0 already did.
-- `PROBE_CALIBRATE`, replacing the placeholder Z offset in the host's `printer.cfg`.
 - The supply voltage (the fans run on it and work, so they match).
 - That the shared macros behave on mainline Klipper: they were last exercised on Kalico.
 - That pause, resume and cancel behave after the 2026-11-22 macro change.
