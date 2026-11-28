@@ -127,9 +127,9 @@ State at the end of 2026-11-28:
 - **Klipper connected at the end of 2026-11-28** (`v0.13.0-642-g77d5d942e` on the mainboard and the host MCU), after three rounds on the two link wires. What went wrong, in order: no link wires at all; the board's transmit reaching the Pi but nothing arriving at the board (neither Marlin nor Klipper reacted to anything sent, while the Pi's own pin 8 was seen going low during a serial break); then the two wires swapped. Two checks that settled it from the host: with a pull-down on the Pi's receive pin, a missing wire reads low and a live board reads high; and fast-sampling the Pi's pins through `/dev/gpiomem` with pin 8 set as an input showed the board's 4 µs bits arriving on the wrong pin.
 - **First readings with nothing heated or moved:**
   - Hotend thermistor 21°C. All four TMC2209 drivers accepted their settings over UART. Probe reads open with the pin stowed. Unload button reads released.
-  - **Bed thermistor reads about -80°C and drifts**, which is an open input: nothing is on THB, or the lead is broken. The config's `min_temp: -130` for the bed hides this from Klipper; a normal lower limit would have stopped it at start-up.
+  - **Bed thermistor read about -80°C and drifted** at first, which is an open input. The owner fixed the connection and it then read 21°C, matching the hotend. The config's `min_temp: -130` for the bed hid the fault from Klipper; a normal lower limit would have stopped it at start-up.
   - **X and Y endstops read TRIGGERED at rest.** These are the drivers' stall signals on `PC0` and `PC1`. Triggered while idle most likely means the X-DIAG and Y-DIAG jumpers are not fitted, leaving the pins pulled high. Homing must not be tried until both read open at rest: with `homing_retract_dist: 0` a triggered pin would be accepted as "home" wherever the axis happens to be.
-  - Filament sensor reads "filament present" (GPIO6 low). Not yet checked against what is actually in the sensor.
+  - Filament sensor reads "filament present" (GPIO6 low), and the owner confirmed filament was in it.
 - **The power relay works** from Moonraker on GPIO27 and is left off. With `klipper` bound to the relay in Moonraker, the Klipper service stays stopped while the printer is off.
 - **The host had no route to the internet during the install.** Every outbound connection timed out, so the repositories and the plugin were copied over from another computer. The owner opened it up later the same day; `git fetch` from GitHub and the package mirrors answer now.
 - The camera service fails to start; no camera has been set up.
@@ -143,7 +143,7 @@ State at the end of 2026-11-28:
 
 ## To check when someone is at the machine
 
-- Bed thermistor on THB, and the X-DIAG and Y-DIAG jumpers (see "Host"). Both before any heating or homing.
+- The X-DIAG and Y-DIAG jumpers (see "Host"), before any homing. A sensible bed `min_temp` in the config.
 - First power-on with the new host: the startup heat, home and sweep are switched off in the host's `printer.cfg` (see "Config files"). Check that the mainboard answers, then the thermistor readings, before anything is heated or moved.
 - `PID_CALIBRATE` for hotend and bed and `PROBE_CALIBRATE`, replacing the placeholders in the host's `printer.cfg`.
 - Motor directions, the probe (`QUERY_PROBE` with the pin up and down) and the sensorless homing thresholds, which were last tuned on the other board.
