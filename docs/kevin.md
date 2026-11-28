@@ -2,7 +2,7 @@
 
 RatRig V-Minion, cartesian. Named `hellonurse` until 2026-11-28; the files were `printer-hellonurse.cfg`, `toolhead-hellonurse.cfg` and `docs/hellonurse.md`, and older commits and pull requests use that name.
 
-**The wiring and pin tables here are read from the config files, their history and BigTreeTech's documents, not from the machine.** On 2026-11-28 the owner wired it to a new host (see "Host" below). The host is set up, the board runs Klipper and connects with the converted config. Nothing has been heated or moved yet; the first readings and what they turned up are under "Host".
+**The wiring and pin tables here were first read from the config files, their history and BigTreeTech's documents.** On 2026-11-28 the owner wired the machine to a new host and it was brought up the same day: Klipper connects, all three axes home, both heaters are tuned and a test run passed (see "Bring-up results"). It has not printed yet; the probe's Z offset is still a placeholder.
 
 ## Hardware, per config
 
@@ -46,7 +46,7 @@ Where each cable goes on an SKR Mini E3 V3.0 for the config as it stands. Connec
 - **The BLTouch uses the board's Z-PROBE connector for all five wires.** In the order BigTreeTech's diagram lists the pins, from the end nearest the Neopixel connector: `PC14` white (trigger), GND black, `PA1` yellow (control; orange on some probes), PWR red (5 V), GND brown. For a few hours on 2026-11-28 the trigger pair sat on E0-STOP (`PC15`) because its lead ended in a 3-pin plug; with the wires split that way the probe did not answer its control commands, and the owner re-pinned everything into the one connector. Until 2024-02-04 the config read the trigger on Z-STOP (`PC2`).
 - **Check the Z-PROBE pin order against the board before powering up**: red on PWR, brown and black on the two GND pins. A BLTouch with power lights up and cycles its pin twice when the board is switched on, whatever the signal wires are doing.
 - **5 V for the BLTouch, TFT header and LED strip** comes through a jumper that selects the on-board 5 V supply or an external module. It has to be fitted for the probe and LEDs to have power.
-- **Fans run at the supply voltage.** Which supply this machine has is not recorded.
+- **Fans run at the supply voltage.** Which supply this machine has is not recorded. The part fan and heatbreak fan plugs were found swapped on 2026-11-28 (heatbreak fan on FAN0) and were put right; with them swapped the heatbreak fan only runs when a print asks for part cooling.
 - **The filament sensor is an Orbiter filament sensor with four wires:** ground, 3.3 V, filament sense and unload button (its config file in this repository's history is the Orbiter sensor's, v2.2.04). The config reads both signals on the Pi's own pins through the host MCU service (`[mcu rpi]` in `printer-common.cfg`), so the sensor must be powered from the Pi's 3.3 V pin, not 5 V: the Pi's inputs are not 5 V tolerant. Before February 2024 the signals were on the board's I/O header (`PD4`, `PD5`), which has no power pins. The owner's harness is red, blue, green and yellow. The designer's page (orbiterprojects.com, read 2026-11-28) gives blue as ground, red as 3.3 V, green as filament sense and yellow as unload, so green goes to GPIO6 and yellow to GPIO5. That page also says 3.3 V is the recommended supply and advises against inputs pulled up to 5 V. Not yet checked against the sensor board itself.
 - **The printer's power is switched by a relay driven from the Pi** (GPIO27, with GPIO17 as a commented-out earlier choice, in the Moonraker config last edited 2024-10-14). The owner found one wire running to the relay on 2026-11-28: that is the signal. The relay needs its own supply and a ground shared with the Pi, and the Pi has to stay powered while the printer is off, so it cannot be fed from the mainboard. Which relay it is has not been recorded; a Pi pin can drive a relay module's input but not a bare relay coil.
 
@@ -94,7 +94,7 @@ X and Y home on the TMC2209 stall signal at 40 mm/s with no retract. Measured on
 | Setting | Value |
 |---|---|
 | Travel | X -4…180, Y -6…185, Z -5…180 |
-| Speed / accel | 200 mm/s, 2000 mm/s² |
+| Speed / accel | 200 mm/s, 2000 mm/s². The motors held position to 300 mm/s and 5000 mm/s² in the 2026-11-28 ladder, so these limits are a choice, not what the motors can do. No input shaper is configured. |
 | Bed mesh | 35,5 → 175,160 |
 | Hotend `max_temp` | 275°C (Generic 3950) |
 | Bed `max_temp` | 130°C |
@@ -115,7 +115,37 @@ The host's `printer.cfg` includes, in order:
 After the includes it carries a bring-up block, to be removed piece by piece:
 
 - `[gcode_macro _Printer_Variables]` with `variable_startupinit: False`, so a Klipper start does not heat, home or sweep the bed.
-- **Placeholder PID values** for the hotend and bed (the generic numbers from Klipper's example configs) and **`[bltouch] z_offset: 0`**. Klipper will not start without these, and the values the old host had saved are gone: they were never in this repository. A `z_offset` of 0 leaves the nozzle above the bed by the probe's trigger height, which is the safe side. Replace them with `PID_CALIBRATE` and `PROBE_CALIBRATE`, each followed by `SAVE_CONFIG`, before printing.
+- **`[bltouch] z_offset: 0`**, a placeholder. Klipper will not start without a value, and the one the old host had saved is gone: it was never in this repository. 0 leaves the nozzle above the bed by the probe's trigger height, which is the safe side. Replace it with `PROBE_CALIBRATE` and `SAVE_CONFIG` before printing.
+- The placeholder PID values that sat here were replaced by `PID_CALIBRATE` on 2026-11-28; `SAVE_CONFIG` commented them out. The empty `[extruder]` and `[heater_bed]` stubs can be deleted.
+
+## Bring-up results, 2026-11-28
+
+Everything below was measured from the host. The owner was at the machine and confirmed by eye what is marked so.
+
+| Test | Result |
+|---|---|
+| Hotend PID at 200°C | Kp 17.623, Ki 1.130, Kd 68.730 |
+| Bed PID at 60°C | Kp 59.906, Ki 1.536, Kd 584.086. The bed goes from 22°C to 60°C in about 85 s. |
+| Hotend with the tuned values | 198°C in 35 s from a cooled hotend (start temperature not logged); overshoot to 204.8°C on the way up, then 199.2 to 200.2°C with the part fan at full |
+| Bed with the tuned values | 59.9 to 60.1°C over three and a half minutes |
+| Probe repeatability | 10 samples within 0.005 mm cold and 0.006 mm with the bed at 60°C |
+| Z lifts of 50 mm at 10, 20 and 40 mm/s | The probe found the bed within 0.01 mm after each. Z keeps position at its full configured speed. |
+| X/Y speed ladder, two passes of a full-bed pattern per level | Home position within 0.4 mm (one skipped step) after every level: 100, 150 and 200 mm/s at 2000 mm/s², 200 and 250 at 3000, 250 and 300 at 4000, 300 at 5000 |
+| Bed mesh, 5×5, bed at 60°C | 0.38 mm between lowest and highest point, a steady slope: the right-hand side reads about 0.3 mm higher than the left |
+| Part fan, heatbreak fan | Both seen spinning by the owner once the plugs were on the right sockets. The heatbreak fan output switches on above 50°C. |
+| Unload button | Works. `UNLOAD_FILAMENT` heats the hotend to 185°C first (about 45 s from cold) and only then retracts, so nothing seems to happen at first. |
+| Extruder | Retracted 105 mm on unload and took a 30 mm extrude at 200°C without an error. What came out of the nozzle was not looked at. |
+
+These two sets of values live only in the `SAVE_CONFIG` block of the host's `printer.cfg`. If the host is rebuilt, type them back in from here.
+
+Not done:
+
+- **Probe Z offset.** Needs a paper test at the nozzle.
+- **A print.**
+- **The bed's slope.** 0.3 mm across X is within what the mesh corrects, but on a cantilever machine it is worth checking that the X arm is square to the bed.
+- Which physical end X and Y home to, by eye.
+- The bring-up block in the host's `printer.cfg`: `startupinit` is still off there.
+
 
 ## Host
 
@@ -165,9 +195,7 @@ State at the end of 2026-11-28:
 ## To check when someone is at the machine
 
 - That nothing depended on the old bed `min_temp` of -130: with 0, a room below freezing stops Klipper, as the hotend's limit of 0 already did.
-- First power-on with the new host: the startup heat, home and sweep are switched off in the host's `printer.cfg` (see "Config files"). Check that the mainboard answers, then the thermistor readings, before anything is heated or moved.
-- `PID_CALIBRATE` for hotend and bed and `PROBE_CALIBRATE`, replacing the placeholders in the host's `printer.cfg`.
-- Motor directions, the probe (`QUERY_PROBE` with the pin up and down) and the sensorless homing thresholds, which were last tuned on the other board.
-- Supply voltage, that the fans match it, and the 5 V jumper.
+- `PROBE_CALIBRATE`, replacing the placeholder Z offset in the host's `printer.cfg`.
+- The supply voltage (the fans run on it and work, so they match).
 - That the shared macros behave on mainline Klipper: they were last exercised on Kalico.
 - That pause, resume and cancel behave after the 2026-11-22 macro change.
