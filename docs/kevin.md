@@ -210,11 +210,11 @@ The bed sits on three mounts in a triangle, adjusted with M4 screws (0.7 mm per 
 | Right back | X126, Y126 | 97, 140 |
 
 - **`SCREWS_TILT_CALCULATE`** (after `G28`) probes over each mount and prints its height and how far to turn the two right-hand screws to match the left one. Its turn counts are clock-face minutes: `00:15` is a quarter turn.
-- **Which way raises the bed has not been checked.** The config says `CW-M4`, which makes Klipper assume a clockwise turn raises the bed. If the first adjustment makes things worse, the direction is the other way and the setting should be `CCW-M4`.
+- **Clockwise lowers the bed, counter-clockwise raises it**: the mounts compress as the screw tightens (per the owner). In Klipper's naming that is `CCW-M4`, which is what the config has, so the command's CW/CCW advice can be followed as printed.
 - A mount height read straight off the probe can differ from the mesh's fitted plane by several hundredths of a millimetre, because the plate is not perfectly flat. The direct probe is the one to level by.
 - `~/screws_check.py` on the host heats the bed to 60°C, takes a mesh, fits a plane and then runs `SCREWS_TILT_CALCULATE`, printing both.
 
-The first run, with the owner part-way through adjusting: left +0.100 mm, right front +0.006 mm, right back -0.145 mm, so the right front needed raising by 0.09 mm (an eighth of a turn) and the right back by 0.24 mm (a third of a turn).
+The first run, with the owner part-way through adjusting: left +0.100 mm, right front +0.006 mm, right back -0.145 mm, so the right front needed raising by 0.09 mm (an eighth of a turn counter-clockwise) and the right back by 0.24 mm (a third of a turn counter-clockwise).
 
 
 ## Host
