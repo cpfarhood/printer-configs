@@ -35,8 +35,7 @@ Where each cable goes on an SKR Mini E3 V3.0 for the config as it stands. Connec
 | Part cooling fan | FAN0 | `PC6` |
 | Hotend (heatbreak) fan | FAN1 | `PC7` |
 | Electronics fan | FAN2 | `PB15` |
-| BLTouch trigger pair (signal, ground) | E0-STOP (PC15, GND, +5V), 5V pin left empty | `PC15` |
-| BLTouch control lead (control, 5 V, ground) | Z-PROBE, on its PA1, PWR and GND pins | `PA1` |
+| BLTouch, all five wires | Z-PROBE (PC14, GND, PA1, PWR, GND) | `PC14` trigger, `PA1` control |
 | LED strip, 14 LEDs | Neopixel1 (GND, PA8, PWR) | `PA8` |
 | Filament sensor, filament-sense wire | Raspberry Pi header, GPIO6 (pin 31) | `rpi:gpio6` |
 | Filament sensor, unload-button wire | Raspberry Pi header, GPIO5 (pin 29) | `rpi:gpio5` |
@@ -44,8 +43,8 @@ Where each cable goes on an SKR Mini E3 V3.0 for the config as it stands. Connec
 | Power relay, signal wire | Raspberry Pi header, GPIO27 (pin 13) | Moonraker `[power printer]`, in the Moonraker config repository |
 
 - **X and Y home without switches.** The config reads the drivers' stall signal on `PC0` and `PC1`, the X-STOP and Y-STOP pins. That needs the jumpers fitted on X-DIAG and Y-DIAG and nothing plugged into X-STOP or Y-STOP.
-- **The BLTouch trigger is on E0-STOP because the existing lead ends in a 3-pin plug.** On this board X-, Y- and Z-STOP are 2-pin and E0-STOP is the only 3-pin endstop socket. Until 2024-02-04 the config read the trigger on Z-STOP (`PC2`). The board's own probe input (`PC14`, on Z-PROBE) is not used.
-- **Pin order matters on the two BLTouch plugs.** Z-PROBE reads PC14, GND, PA1, PWR, GND. E0-STOP reads PC15, GND, +5V. Match red to PWR or 5V and brown or black to GND by the printed labels before powering up; which wires the existing plug carries has not been checked.
+- **The BLTouch uses the board's Z-PROBE connector for all five wires.** In the order BigTreeTech's diagram lists the pins, from the end nearest the Neopixel connector: `PC14` white (trigger), GND black, `PA1` yellow (control; orange on some probes), PWR red (5 V), GND brown. For a few hours on 2026-11-28 the trigger pair sat on E0-STOP (`PC15`) because its lead ended in a 3-pin plug; with the wires split that way the probe did not answer its control commands, and the owner re-pinned everything into the one connector. Until 2024-02-04 the config read the trigger on Z-STOP (`PC2`).
+- **Check the Z-PROBE pin order against the board before powering up**: red on PWR, brown and black on the two GND pins. A BLTouch with power lights up and cycles its pin twice when the board is switched on, whatever the signal wires are doing.
 - **5 V for the BLTouch, TFT header and LED strip** comes through a jumper that selects the on-board 5 V supply or an external module. It has to be fitted for the probe and LEDs to have power.
 - **Fans run at the supply voltage.** Which supply this machine has is not recorded.
 - **The filament sensor is an Orbiter filament sensor with four wires:** ground, 3.3 V, filament sense and unload button (its config file in this repository's history is the Orbiter sensor's, v2.2.04). The config reads both signals on the Pi's own pins through the host MCU service (`[mcu rpi]` in `printer-common.cfg`), so the sensor must be powered from the Pi's 3.3 V pin, not 5 V: the Pi's inputs are not 5 V tolerant. Before February 2024 the signals were on the board's I/O header (`PD4`, `PD5`), which has no power pins. The owner's harness is red, blue, green and yellow. The designer's page (orbiterprojects.com, read 2026-11-28) gives blue as ground, red as 3.3 V, green as filament sense and yellow as unload, so green goes to GPIO6 and yellow to GPIO5. That page also says 3.3 V is the recommended supply and advises against inputs pulled up to 5 V. Not yet checked against the sensor board itself.
