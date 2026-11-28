@@ -216,6 +216,8 @@ The bed sits on three mounts in a triangle, adjusted with M4 screws (0.7 mm per 
 
 The first run, with the owner part-way through adjusting: left +0.100 mm, right front +0.006 mm, right back -0.145 mm, so the right front needed raising by 0.09 mm (an eighth of a turn counter-clockwise) and the right back by 0.24 mm (a third of a turn counter-clockwise).
 
+After the owner's adjustments the same afternoon (16:07): the three mounts within 0.03 mm of each other, mesh range 0.17 mm, tilt 0.07 mm across X and 0.03 mm along Y. What is left is the plate's own unevenness, about 0.10 mm, which no screw removes. One pass in between read 2.9 mm of tilt; the cause was not established and the next reading was back to normal, so treat a sudden large tilt as a seating problem before turning screws. The owner prefers tightening-only corrections: `SCREWS_TILT_CALCULATE DIRECTION=CW` gives them, using the lowest mount as the reference.
+
 
 ## Host
 
