@@ -142,7 +142,7 @@ Not done:
 
 - **Probe Z offset.** Needs a paper test at the nozzle.
 - **A print.**
-- **The bed's slope.** 0.3 mm across X is within what the mesh corrects, but on a cantilever machine it is worth checking that the X arm is square to the bed.
+- **The bed's tilt**, if it is wanted out mechanically: see "The bed's tilt". The mesh handles it as it is.
 - Which physical end X and Y home to, by eye.
 - The bring-up block in the host's `printer.cfg`: `startupinit` is still off there.
 
@@ -163,6 +163,40 @@ Changed on 2026-11-28 after the owner asked for a faster bed scan and a mesh run
 The largest difference at any point between a 2-sample and a 1-sample mesh was 0.015 mm; between two 2-sample meshes it was 0.018 mm. One sample is therefore as good as two by this measure; two is kept so a single bad touch is caught by `samples_tolerance`. A print normally meshes only the area it uses (`bedmeshtype` 1), which is quicker still.
 
 The same three meshes put the bed's range at 0.28 to 0.29 mm, against 0.38 mm earlier in the day, still as a slope that is high on the right.
+
+
+### Z speed and probe speed
+
+Measured later on 2026-11-28, each lift checked by probing the bed afterwards.
+
+| Test | Result |
+|---|---|
+| 50 mm lifts at 40, 45 and 50 mm/s (400 mm/s²) | Position kept, within 0.005 mm |
+| 56 mm lift at 60 mm/s | **Lost 28 mm on the first lift.** Z stalls somewhere between 50 and 60 mm/s. |
+| 40 mm/s at 800 and 1500 mm/s², a 50 mm lift and five 4 mm hops each | Position kept, within 0.002 mm |
+| Probe touch at 5, 10, 15, 20 mm/s, 10 touches each | Spread 0.005, 0.004, 0.007, 0.010 mm |
+
+Set from that:
+
+- `max_z_velocity` stays at **40 mm/s**. A Z stall leaves Klipper believing the nozzle is higher than it is, which is how a nozzle ends up in the bed, so the cap keeps its distance from the stall.
+- `max_z_accel` 400 → **800**.
+- Z homing's first approach 20 → **40 mm/s** (the second, measuring touch stays at 5), `z_hop_speed` 15 → **40**, BLTouch `lift_speed` 20 → **40**.
+- BLTouch `speed` (the touch) 5 → **15 mm/s**.
+- `homing_retract_dist` 2 → **4**, for the same reason as `sample_retract_dist`: room for the pin to drop again.
+
+With these loaded: a full 5×5 mesh at 60°C takes **56 s** (87 s with the touch at 5 mm/s, about 215 s at the start of the day), and no point differs by more than 0.011 mm between the two touch speeds. Five Z homes in a row, each followed by a probe, agreed within 0.005 mm.
+
+If a probe ever reports the bed far from where Klipper expects it, the nozzle is at probe height and Klipper's Z is wrong: correct it with `SET_KINEMATIC_POSITION Z=0` and lift before sending any other move.
+
+### The bed's tilt
+
+From the last mesh of 2026-11-28 (bed at 60°C), with a plane fitted to the 25 points:
+
+- **Across X: 0.19 mm over the 140 mm probed**, reading higher on the right (0.13 mm per 100 mm).
+- **Along Y: 0.10 mm over the 155 mm probed**, reading lower at the back.
+- **With the tilt taken out the surface is flat within 0.07 mm** (0.02 mm rms).
+
+So the plate itself is flat and sits slightly tilted to the motion. The mesh corrects this amount. Which way the X arm is cantilevered was not looked at; a free end that droops would read high in the same way.
 
 
 ## Host
