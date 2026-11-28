@@ -115,7 +115,7 @@ The host's `printer.cfg` includes, in order:
 After the includes it carries a bring-up block, to be removed piece by piece:
 
 - `[gcode_macro _Printer_Variables]` with `variable_startupinit: False`, so a Klipper start does not heat, home or sweep the bed.
-- **`[bltouch] z_offset: 0`**, a placeholder. Klipper will not start without a value, and the one the old host had saved is gone: it was never in this repository. 0 leaves the nozzle above the bed by the probe's trigger height, which is the safe side. Replace it with `PROBE_CALIBRATE` and `SAVE_CONFIG` before printing.
+- An empty `[bltouch]` stub: the placeholder `z_offset: 0` that sat here was replaced by the measured value on 2026-11-28 (see "Bring-up results").
 - The placeholder PID values that sat here were replaced by `PID_CALIBRATE` on 2026-11-28; `SAVE_CONFIG` commented them out. The empty `[extruder]` and `[heater_bed]` stubs can be deleted.
 
 ## Bring-up results, 2026-11-28
@@ -136,11 +136,14 @@ Everything below was measured from the host. The owner was at the machine and co
 | Unload button | Works. `UNLOAD_FILAMENT` heats the hotend to 185°C first (about 45 s from cold) and only then retracts, so nothing seems to happen at first. |
 | Extruder | Retracted 105 mm on unload and took a 30 mm extrude at 200°C without an error. What came out of the nozzle was not looked at. |
 
-These two sets of values live only in the `SAVE_CONFIG` block of the host's `printer.cfg`. If the host is rebuilt, type them back in from here.
+**Probe Z offset: 3.269 mm.** The owner's paper test on 2026-11-28 (bed at 60°C, nozzle at 150°C, bed centre) gave 3.249, and the owner then asked for 0.02 mm closer to the bed.
+
+The PID values and the Z offset live only in the `SAVE_CONFIG` block of the host's `printer.cfg`. If the host is rebuilt, type them back in from here. A saved `[bed_mesh default]` profile sits there too; nothing loads it, since every print takes its own mesh.
+
+`SAVE_CONFIG` with the heaters on leaves Klipper in an error state ("Can not update MCU 'mcu' config as it is shutdown"): the board shuts itself down when the host stops talking to it mid-heat. A `RESTART` or `FIRMWARE_RESTART` clears it; nothing is lost.
 
 Not done:
 
-- **Probe Z offset.** Needs a paper test at the nozzle.
 - **A print.**
 - **The bed's tilt**, if it is wanted out mechanically: see "The bed's tilt". The mesh handles it as it is.
 - Which physical end X and Y home to, by eye.
@@ -199,6 +202,26 @@ From the last mesh of 2026-11-28 (bed at 60°C), with a plane fitted to the 25 p
 So the plate itself is flat and sits slightly tilted to the motion. The mesh corrects this amount. Which way the X arm is cantilevered was not looked at; a free end that droops would read high in the same way.
 
 
+### Bed mounts
+
+The bed sits on three mounts in a triangle, adjusted with M4 screws (0.7 mm per turn). Their positions, read on 2026-11-28 with the owner holding the nozzle over each in turn:
+
+| Mount | Nozzle over the mount | `[screws_tilt_adjust]` position (probe over the mount) |
+|---|---|---|
+| Left | X51, Y88 | 22, 102 |
+| Right front | X126, Y51 | 97, 65 |
+| Right back | X126, Y126 | 97, 140 |
+
+- **`SCREWS_TILT_CALCULATE`** (after `G28`) probes over each mount and prints its height and how far to turn the two right-hand screws to match the left one. Its turn counts are clock-face minutes: `00:15` is a quarter turn.
+- **Clockwise lowers the bed, counter-clockwise raises it**: the mounts compress as the screw tightens (per the owner). In Klipper's naming that is `CCW-M4`, which is what the config has, so the command's CW/CCW advice can be followed as printed.
+- A mount height read straight off the probe can differ from the mesh's fitted plane by several hundredths of a millimetre, because the plate is not perfectly flat. The direct probe is the one to level by.
+- `~/screws_check.py` on the host heats the bed to 60°C, takes a mesh, fits a plane and then runs `SCREWS_TILT_CALCULATE`, printing both.
+
+The first run, with the owner part-way through adjusting: left +0.100 mm, right front +0.006 mm, right back -0.145 mm, so the right front needed raising by 0.09 mm (an eighth of a turn counter-clockwise) and the right back by 0.24 mm (a third of a turn counter-clockwise).
+
+After the owner's adjustments the same afternoon (16:07): the three mounts within 0.03 mm of each other, mesh range 0.17 mm, tilt 0.07 mm across X and 0.03 mm along Y. What is left is the plate's own unevenness, about 0.10 mm, which no screw removes. One pass in between read 2.9 mm of tilt; the cause was not established and the next reading was back to normal, so treat a sudden large tilt as a seating problem before turning screws. The owner prefers tightening-only corrections: `SCREWS_TILT_CALCULATE DIRECTION=CW` gives them, using the lowest mount as the reference.
+
+
 ## Host
 
 Set up on 2026-11-28 on a blank MainsailOS image. The old host and its `printer.cfg` are gone.
@@ -247,7 +270,6 @@ State at the end of 2026-11-28:
 ## To check when someone is at the machine
 
 - That nothing depended on the old bed `min_temp` of -130: with 0, a room below freezing stops Klipper, as the hotend's limit of 0 already did.
-- `PROBE_CALIBRATE`, replacing the placeholder Z offset in the host's `printer.cfg`.
 - The supply voltage (the fans run on it and work, so they match).
 - That the shared macros behave on mainline Klipper: they were last exercised on Kalico.
 - That pause, resume and cancel behave after the 2026-11-22 macro change.
