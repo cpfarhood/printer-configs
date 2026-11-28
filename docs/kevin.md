@@ -94,7 +94,7 @@ X and Y home on the TMC2209 stall signal at 40 mm/s with no retract. Measured on
 | Setting | Value |
 |---|---|
 | Travel | X -4…180, Y -6…185, Z -5…180 |
-| Speed / accel | 200 mm/s, 2000 mm/s². The motors held position to 300 mm/s and 5000 mm/s² in the 2026-11-28 ladder, so these limits are a choice, not what the motors can do. No input shaper is configured. |
+| Speed / accel | 300 mm/s, 5000 mm/s² since 2026-11-28 (200 and 2000 before), the highest level the ladder that day ran clean. No input shaper is configured, so prints at the top of this will ring; the slicer profile decides how much is used. Homing still runs at 2000 mm/s²: the `G28` wrapper sets that for the duration, because the stall thresholds were tuned there. |
 | Bed mesh | 35,5 → 175,160 |
 | Hotend `max_temp` | 275°C (Generic 3950) |
 | Bed `max_temp` | 130°C |
@@ -216,6 +216,33 @@ The bed sits on three mounts in a triangle, adjusted with M4 screws (0.7 mm per 
 The first run, with the owner part-way through adjusting: left +0.100 mm, right front +0.006 mm, right back -0.145 mm, so the right front needed raising by 0.09 mm (an eighth of a turn counter-clockwise) and the right back by 0.24 mm (a third of a turn counter-clockwise).
 
 After the owner's adjustments the same afternoon (16:07): the three mounts within 0.03 mm of each other, mesh range 0.17 mm, tilt 0.07 mm across X and 0.03 mm along Y. What is left is the plate's own unevenness, about 0.10 mm, which no screw removes. One pass in between read 2.9 mm of tilt; the cause was not established and the next reading was back to normal, so treat a sudden large tilt as a seating problem before turning screws. The owner prefers tightening-only corrections: `SCREWS_TILT_CALCULATE DIRECTION=CW` gives them, using the lowest mount as the reference.
+
+
+## Slicer profiles
+
+OrcaSlicer presets for this printer ("Kevin", with "@V-Minion" process and filament presets) were converted from the old SuperSlicer V-Minion set on 2026-11-28. The same day a family was added on top of the ladder results; each tier's speed and acceleration is a level the ladder actually ran:
+
+| | Standard | Faster | Fastest | Ultra |
+|---|---|---|---|---|
+| Layer height | 0.2 | 0.2 | 0.2 | 0.3 |
+| Walls / infill / travel, mm/s | 200 (outer wall 100) | 250 (outer wall 200) | 300 | 300 |
+| Acceleration, mm/s² | 3000 | 4000 | 5000 | 5000 |
+| Top surface and gap fill, mm/s | 60 | 100 | 150 | 150 |
+| Bridges, mm/s | 40 | 50 | 60 | 60 |
+| First layer, mm/s (1500 mm/s²) | 30 | 40 | 50 | 50 |
+
+All four: 0.4 mm lines, 3 walls, 3 top and 3 bottom layers, 10% gyroid, 0.2 mm first layer.
+
+Slicer estimates, ProtoPasta HTPLA profile (225°C, 17 mm³/s, 15 s minimum layer time):
+
+| Part | Normal (old) | Standard | Faster | Fastest | Ultra |
+|---|---|---|---|---|---|
+| 30 mm Orca cube | 54m 07s | 47m 46s | 45m 36s | 44m 24s | 30m 55s |
+| Thin-walled drawer, 54 × 74 × 39 mm | 2h 00m | 1h 10m | 1h 06m | 1h 03m | 45m 01s |
+
+- **The three 0.2 mm tiers end up close together** because two other things set the pace: the filament's 15 s minimum layer time (the cube has 150 layers, so 37 minutes of it is that floor) and the hotend's melt rate, which caps a 0.2 × 0.4 mm line at about 240 mm/s for this filament and 170 mm/s for the 12 mm³/s silk PLA.
+- The printer preset's limits were raised to 300 mm/s and 5000 mm/s² to let these through. The older profiles (Normal, Fast and so on) ask for 2000 to 3000 mm/s² and now get it, where the old 1500 limit used to hold them back.
+- None of the four had been printed when this was written.
 
 
 ## Host
