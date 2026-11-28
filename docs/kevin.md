@@ -2,7 +2,7 @@
 
 RatRig V-Minion, cartesian. Named `hellonurse` until 2026-11-28; the files were `printer-hellonurse.cfg`, `toolhead-hellonurse.cfg` and `docs/hellonurse.md`, and older commits and pull requests use that name.
 
-**Everything here is read from the config files and their history. The machine has not been inspected live.** As of 2026-11-28 it has its three axis motors and, by the owner's account, a BTT SKR Mini E3 V3.0, but no host computer and no wiring; the owner plans to bring it back on a Raspberry Pi Zero 2.
+**The wiring and pin tables here are read from the config files, their history and BigTreeTech's documents, not from the machine.** On 2026-11-28 the owner wired it to a new host (see "Host" below). The host is set up and the config loads offline, but the mainboard has not answered yet, so nothing on the machine itself is verified.
 
 ## Hardware, per config
 
@@ -82,7 +82,50 @@ Sources, read 2026-11-28: BigTreeTech's `BTT E3 SKR MINI V3.0_PIN.pdf` and V3.0 
 
 - `printer-kevin.cfg`: frame and machine in one file, including its own `_Printer_Variables`.
 - `toolhead-kevin.cfg`
-- Shared macro files. The host's `printer.cfg` has not been read, so the exact include list is unverified.
+
+The host's `printer.cfg` includes, in order:
+
+1. `printer-common.cfg`
+2. `printer-kevin.cfg`
+3. `toolhead-kevin.cfg`
+4. `mainsail.cfg`
+5. `macros-common.cfg`, `macro-test_speed.cfg`, `macro-heat_soak.cfg`, `macro-wipe_line.cfg`, `macros-lazy_homing.cfg`, `macros-printer_power.cfg`
+
+After the includes it carries a bring-up block, to be removed piece by piece:
+
+- `[gcode_macro _Printer_Variables]` with `variable_startupinit: False`, so a Klipper start does not heat, home or sweep the bed.
+- **Placeholder PID values** for the hotend and bed (the generic numbers from Klipper's example configs) and **`[bltouch] z_offset: 0`**. Klipper will not start without these, and the values the old host had saved are gone: they were never in this repository. A `z_offset` of 0 leaves the nozzle above the bed by the probe's trigger height, which is the safe side. Replace them with `PID_CALIBRATE` and `PROBE_CALIBRATE`, each followed by `SAVE_CONFIG`, before printing.
+
+## Host
+
+Set up on 2026-11-28 on a blank MainsailOS image. The old host and its `printer.cfg` are gone.
+
+| | |
+|---|---|
+| Computer | Raspberry Pi 4 Model B (the plan had been a Pi Zero 2), wired Ethernet, booting from a USB flash drive |
+| System | MainsailOS, Debian 13, 64-bit |
+| Klipper | Mainline Klipper `v0.13.0-642-g77d5d942e`, as shipped on the image. The Mercury machines run Kalico; this one does not. |
+| Moonraker | `v0.10.0-19-g1ed102e` |
+| Plugin | `led_effect` (checkout `266f104`, 2026-03-16) linked into `klippy/extras/`, with a line in Klipper's `.git/info/exclude` so the tree does not show as modified |
+
+What the image needed:
+
+1. **Host MCU**, for the filament sensor pins. Built with a config holding only `CONFIG_MACH_LINUX=y`, copied to `/usr/local/bin/klipper_mcu`, `scripts/klipper-mcu.service` installed and enabled, login user added to the `tty` group. This is the only step that used `sudo`, which asks for the account password on this image.
+2. **`led_effect`**, cloned and linked by hand as above.
+3. **Both config repositories** in `~/printer_data/config/`.
+4. **`printer.cfg`** as described under "Config files".
+5. **`moonraker.conf`**: one added line including this printer's file from the Moonraker config repository (power relay on GPIO27, job queue). The original is kept beside it as `moonraker.conf.pre-kevin-2026-11-28`.
+6. **Mainboard firmware**, built but not flashed: STM32G0B1, 8 KiB bootloader, 8 MHz crystal, serial on USART2 (PA3/PA2) at 250000 baud. The image is in the config folder as `firmware/firmware.bin`, where Mainsail can download it.
+
+The image already had the serial port ready (`enable_uart=1`, Bluetooth overlay disabled, no serial console), so none of the Pi-side changes listed under "Raspberry Pi link" were needed. The firmware build configs are in `~/firmware-configs/` (`config.rpi`, `config.mainboard`) and the builds in `~/klipper/out-rpi/` and `~/klipper/out-mainboard/`.
+
+State at the end of 2026-11-28:
+
+- **The config loads offline** against the firmware built above (Klipper's batch mode, the method in `thebrain.md`): every pin in the converted config exists on this board's processor and no option is rejected by mainline Klipper. That says nothing about whether the wires are on those pins.
+- **The mainboard has not answered.** A firmware identity query on the serial link at 250000 baud timed out while the power relay was off. Not yet tried with the printer powered. What firmware the board carries is unknown; if it is not a Klipper build for this serial port and speed, it needs the image above from an SD card (`scripts/flash-sdcard.sh` can do it over the link only if a Klipper build already answers and a card is in the slot).
+- **The power relay is off** and has not been switched by the new host. With `klipper` bound to the relay in Moonraker, the Klipper service stays stopped until the printer is powered on.
+- **The host had no route to the internet.** Every outbound connection timed out, so the repositories and the plugin were copied over from another computer. `git pull`, Moonraker's update manager and package installs will not work until that changes.
+- The camera service fails to start; no camera has been set up.
 
 ## Behaviour inherited from shared files
 
@@ -94,8 +137,9 @@ Sources, read 2026-11-28: BigTreeTech's `BTT E3 SKR MINI V3.0_PIN.pdf` and V3.0 
 ## To check when someone is at the machine
 
 - Read the board's name off its silkscreen: the 2026-11-28 pin conversion rests on the owner's account that it is an SKR Mini E3 V3.0.
-- Before the first power-on with a new host: `startupinit` and `warmonboot` make every Klipper start heat, home and sweep the bed. Turn them off for bring-up.
+- First power-on with the new host: the startup heat, home and sweep are switched off in the host's `printer.cfg` (see "Config files"). Check that the mainboard answers, then the thermistor readings, before anything is heated or moved.
+- `PID_CALIBRATE` for hotend and bed and `PROBE_CALIBRATE`, replacing the placeholders in the host's `printer.cfg`.
 - Motor directions, the probe (`QUERY_PROBE` with the pin up and down) and the sensorless homing thresholds, which were last tuned on the other board.
 - Supply voltage, that the fans match it, and the 5 V jumper.
-- Klipper fork and version, and the `mainsail.cfg` version.
+- That the shared macros behave on mainline Klipper: they were last exercised on Kalico.
 - That pause, resume and cancel behave after the 2026-11-22 macro change.
