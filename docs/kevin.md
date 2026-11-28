@@ -126,7 +126,7 @@ Everything below was measured from the host. The owner was at the machine and co
 |---|---|
 | Hotend PID at 200°C | Kp 17.623, Ki 1.130, Kd 68.730 |
 | Bed PID at 60°C | Kp 59.906, Ki 1.536, Kd 584.086. The bed goes from 22°C to 60°C in about 85 s. |
-| Hotend with the tuned values | 198°C in 35 s from about 60°C; overshoot to 204.8°C on the way up, then 199.2 to 200.2°C with the part fan at full |
+| Hotend with the tuned values | 198°C in 35 s from a cooled hotend (start temperature not logged); overshoot to 204.8°C on the way up, then 199.2 to 200.2°C with the part fan at full |
 | Bed with the tuned values | 59.9 to 60.1°C over three and a half minutes |
 | Probe repeatability | 10 samples within 0.005 mm cold and 0.006 mm with the bed at 60°C |
 | Z lifts of 50 mm at 10, 20 and 40 mm/s | The probe found the bed within 0.01 mm after each. Z keeps position at its full configured speed. |
