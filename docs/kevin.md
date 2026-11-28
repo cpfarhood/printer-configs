@@ -147,6 +147,24 @@ Not done:
 - The bring-up block in the host's `printer.cfg`: `startupinit` is still off there.
 
 
+## Probing and bed mesh
+
+Changed on 2026-11-28 after the owner asked for a faster bed scan and a mesh run stopped with "BLTouch failed to deploy".
+
+- **`sample_retract_dist` 2.5 → 4.** The failure came on the fifth touch at the seventh mesh point, on the high side of the bed: with 2.5 mm of lift the pin did not always have room to drop again. Three full meshes at 4 mm (about 125 deployments) ran without one.
+- **`samples` 5 → 2, `lift_speed` 20.** The probe repeats within 0.006 mm, so five touches per point bought nothing.
+
+| Settings | Full 5×5 mesh, bed at 60°C |
+|---|---|
+| 5 samples, retract 2.5 (old) | about 215 s |
+| 2 samples, retract 4, lift 20 mm/s | 92 s |
+| 1 sample, retract 4, lift 20 mm/s | 56 s |
+
+The largest difference at any point between a 2-sample and a 1-sample mesh was 0.015 mm; between two 2-sample meshes it was 0.018 mm. One sample is therefore as good as two by this measure; two is kept so a single bad touch is caught by `samples_tolerance`. A print normally meshes only the area it uses (`bedmeshtype` 1), which is quicker still.
+
+The same three meshes put the bed's range at 0.28 to 0.29 mm, against 0.38 mm earlier in the day, still as a slope that is high on the right.
+
+
 ## Host
 
 Set up on 2026-11-28 on a blank MainsailOS image. The old host and its `printer.cfg` are gone.
