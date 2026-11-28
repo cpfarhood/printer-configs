@@ -1,6 +1,6 @@
-# hellonurse
+# kevin
 
-RatRig V-Minion, cartesian.
+RatRig V-Minion, cartesian. Named `hellonurse` until 2026-11-28; the files were `printer-hellonurse.cfg`, `toolhead-hellonurse.cfg` and `docs/hellonurse.md`, and older commits and pull requests use that name.
 
 **The wiring and pin tables here are read from the config files, their history and BigTreeTech's documents, not from the machine.** On 2026-11-28 the owner wired it to a new host (see "Host" below). The host is set up, the board runs Klipper and connects with the converted config. Nothing has been heated or moved yet; the first readings and what they turned up are under "Host".
 
@@ -79,14 +79,14 @@ Sources, read 2026-11-28: BigTreeTech's `BTT E3 SKR MINI V3.0_PIN.pdf` and V3.0 
 
 ## Config files
 
-- `printer-hellonurse.cfg`: frame and machine in one file, including its own `_Printer_Variables`.
-- `toolhead-hellonurse.cfg`
+- `printer-kevin.cfg`: frame and machine in one file, including its own `_Printer_Variables`.
+- `toolhead-kevin.cfg`
 
 The host's `printer.cfg` includes, in order:
 
 1. `printer-common.cfg`
-2. `printer-hellonurse.cfg`
-3. `toolhead-hellonurse.cfg`
+2. `printer-kevin.cfg`
+3. `toolhead-kevin.cfg`
 4. `mainsail.cfg`
 5. `macros-common.cfg`, `macro-test_speed.cfg`, `macro-heat_soak.cfg`, `macro-wipe_line.cfg`, `macros-lazy_homing.cfg`, `macros-printer_power.cfg`
 
