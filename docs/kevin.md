@@ -112,11 +112,8 @@ The host's `printer.cfg` includes, in order:
 4. `mainsail.cfg`
 5. `macros-common.cfg`, `macro-test_speed.cfg`, `macro-heat_soak.cfg`, `macro-wipe_line.cfg`, `macros-lazy_homing.cfg`, `macros-printer_power.cfg`
 
-After the includes it carries a bring-up block, to be removed piece by piece:
+Nothing else is in it apart from the `SAVE_CONFIG` block. The bring-up block it carried on 2026-11-28 (startup switched off, placeholder PID values and Z offset) was removed the same day once the config and `SAVE_CONFIG` held the real values.
 
-- `[gcode_macro _Printer_Variables]` with `variable_startupinit: False`, so a Klipper start does not heat, home or sweep the bed.
-- An empty `[bltouch]` stub: the placeholder `z_offset: 0` that sat here was replaced by the measured value on 2026-11-28 (see "Bring-up results").
-- The placeholder PID values that sat here were replaced by `PID_CALIBRATE` on 2026-11-28; `SAVE_CONFIG` commented them out. The empty `[extruder]` and `[heater_bed]` stubs can be deleted.
 
 ## Bring-up results, 2026-11-28
 
@@ -147,7 +144,6 @@ Not done:
 - **A print.**
 - **The bed's tilt**, if it is wanted out mechanically: see "The bed's tilt". The mesh handles it as it is.
 - Which physical end X and Y home to, by eye.
-- The bring-up block in the host's `printer.cfg`: `startupinit` is still off there.
 
 
 ## Probing and bed mesh
@@ -262,7 +258,7 @@ State at the end of 2026-11-28:
 
 ## Behaviour inherited from shared files
 
-- `startupinit: True` and `warmonboot: 1`: every Klipper start heats to 185/50°C, homes, and sweeps the bed.
+- `startupinit` is False since 2026-11-28, as on thebrain: a Klipper start does not heat, home or sweep the bed. `warmonboot: 1` only takes effect if it is turned back on.
 - It has no `_CLIENT_VARIABLE` section. Since 2026-11-22 the shared macros no longer override `PAUSE`, `RESUME` and `CANCEL_PRINT`, so this printer gets Mainsail's defaults with no LED changes on pause or cancel.
 - The shared idle timeout's paused branch sets Mainsail's `idle_state` variable on `RESUME`. That needs a reasonably current `mainsail.cfg` on the host. Unverified here.
 - `Z position_min` is -1 (was -5 until 2026-11-28). With the probe offset calibrated, Z0 is the bed surface, so this number is how far a probing or printing move could push the nozzle into the bed if something goes wrong; the mounts compress by more than that. It has to stay below zero because the mesh and small offset tweaks take the first layer slightly negative in places. It does not limit Z homing itself, which runs until the probe triggers; Klipper's BLTouch check before each deployment is what guards that.
