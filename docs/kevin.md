@@ -84,6 +84,8 @@ X and Y home on the TMC2209 stall signal at 40 mm/s with no retract. Measured on
 - **X is set to 150** (was 135, tuned on the other board). Eight homes at 150, three of them from 150 mm away, all finished within 0.4 mm with no early trigger.
 - **Y stays at 145.** Five homes, two from 150 mm away, each 0.4 mm over.
 - The usable window is about 20 counts wide on both axes. If homing starts stopping short or grinding again, repeat the sweep: `~/sg_sweep.py <x|y> <distance> <values...>` on the host sets each value live with `SET_TMC_FIELD`, homes, and prints the distance driven. It suppresses the `safe_z_home` lift, so Z does not move.
+- **A home sent within a second of a move on the same axis ends at once, without moving.** Klipper then takes the axis to be at its end wherever it is. Measured on X at threshold 150 after a 100 mm/s move: 3 of 3 homes false with a pause of 0, 250 or 500 ms, none of 3 with 1000 or 2000 ms. The threshold makes no difference (false at 130, 135, 140, 145 and 150), nor does the speed of the move before (false after 20 mm/s), and Y does the same. Three of these in a row walked X 90 mm at a time into its left end during testing.
+- **`[gcode_macro G28]` in `printer-kevin.cfg` therefore waits 2 s before every home.** With it loaded, five `G28 X Y` sent straight after a 100 mm/s move all reached the ends, and so did a full `G28` straight after a 200 mm/s move. The check is `~/sg_aftermove.py` on the host; it only shows the fault with the macro removed.
 - Both ends were confirmed only by the owner's report that X reached its end. Which physical end each axis homes to has not been written down.
 
 
