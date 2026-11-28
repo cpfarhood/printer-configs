@@ -199,6 +199,24 @@ From the last mesh of 2026-11-28 (bed at 60°C), with a plane fitted to the 25 p
 So the plate itself is flat and sits slightly tilted to the motion. The mesh corrects this amount. Which way the X arm is cantilevered was not looked at; a free end that droops would read high in the same way.
 
 
+### Bed mounts
+
+The bed sits on three mounts in a triangle, adjusted with M4 screws (0.7 mm per turn). Their positions, read on 2026-11-28 with the owner holding the nozzle over each in turn:
+
+| Mount | Nozzle over the mount | `[screws_tilt_adjust]` position (probe over the mount) |
+|---|---|---|
+| Left | X51, Y88 | 22, 102 |
+| Right front | X126, Y51 | 97, 65 |
+| Right back | X126, Y126 | 97, 140 |
+
+- **`SCREWS_TILT_CALCULATE`** (after `G28`) probes over each mount and prints its height and how far to turn the two right-hand screws to match the left one. Its turn counts are clock-face minutes: `00:15` is a quarter turn.
+- **Which way raises the bed has not been checked.** The config says `CW-M4`, which makes Klipper assume a clockwise turn raises the bed. If the first adjustment makes things worse, the direction is the other way and the setting should be `CCW-M4`.
+- A mount height read straight off the probe can differ from the mesh's fitted plane by several hundredths of a millimetre, because the plate is not perfectly flat. The direct probe is the one to level by.
+- `~/screws_check.py` on the host heats the bed to 60°C, takes a mesh, fits a plane and then runs `SCREWS_TILT_CALCULATE`, printing both.
+
+The first run, with the owner part-way through adjusting: left +0.100 mm, right front +0.006 mm, right back -0.145 mm, so the right front needed raising by 0.09 mm (an eighth of a turn) and the right back by 0.24 mm (a third of a turn).
+
+
 ## Host
 
 Set up on 2026-11-28 on a blank MainsailOS image. The old host and its `printer.cfg` are gone.
