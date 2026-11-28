@@ -2,13 +2,13 @@
 
 RatRig V-Minion, cartesian. Named `hellonurse` until 2026-11-28; the files were `printer-hellonurse.cfg`, `toolhead-hellonurse.cfg` and `docs/hellonurse.md`, and older commits and pull requests use that name.
 
-**The wiring and pin tables here are read from the config files, their history and BigTreeTech's documents, not from the machine.** On 2026-11-28 the owner wired it to a new host (see "Host" below). The host is set up and the config loads offline, but the mainboard has not answered yet, so nothing on the machine itself is verified.
+**The wiring and pin tables here are read from the config files, their history and BigTreeTech's documents, not from the machine.** On 2026-11-28 the owner wired it to a new host (see "Host" below). The host is set up, the config loads offline and the board has identified itself, but it still runs Marlin, so Klipper has not connected and nothing else on the machine is verified.
 
 ## Hardware, per config
 
 | Part | What the config says |
 |---|---|
-| Mainboard | BTT SKR Mini E3 V3.0, per the owner on 2026-11-28. The config has swapped boards before: it used this board's pins until 2024-02-04, was converted that day to a BTT SKR Pico (RP2040 `gpioNN` pins) and tuned on it for ten days, and was converted back on 2026-11-28 without a machine to test on. |
+| Mainboard | BTT SKR Mini E3 V3.0: the owner said so on 2026-11-28 and the board's own boot message confirmed it the same day. The config has swapped boards before: it used this board's pins until 2024-02-04, was converted that day to a BTT SKR Pico (RP2040 `gpioNN` pins) and tuned on it for ten days, and was converted back on 2026-11-28 without a machine to test on. |
 | Host link | Pi UART (`/dev/ttyAMA0`, 250000 baud) through the board's TFT header |
 | Toolhead | EVA3 "Squirrelbrain" mod, Sherpa Mini extruder, CHC V6 hotend, 0.4 mm nozzle |
 | Probe | BLTouch, also used as the Z endstop |
@@ -122,8 +122,9 @@ The image already had the serial port ready (`enable_uart=1`, Bluetooth overlay 
 State at the end of 2026-11-28:
 
 - **The config loads offline** against the firmware built above (Klipper's batch mode, the method in `thebrain.md`): every pin in the converted config exists on this board's processor and no option is rejected by mainline Klipper. That says nothing about whether the wires are on those pins.
-- **The mainboard has not answered.** A firmware identity query on the serial link at 250000 baud timed out while the power relay was off. Not yet tried with the printer powered. What firmware the board carries is unknown; if it is not a Klipper build for this serial port and speed, it needs the image above from an SD card (`scripts/flash-sdcard.sh` can do it over the link only if a Klipper build already answers and a card is in the slot).
-- **The power relay is off** and has not been switched by the new host. With `klipper` bound to the relay in Moonraker, the Klipper service stays stopped until the printer is powered on.
+- **The board is an SKR Mini E3 V3.0 running Marlin, not Klipper.** Its boot message on the serial link, read at 115200 baud while the relay was switched on: `Marlin bugfix-2.0.x`, author `BigTreeTech, SKR-mini-E3-V3.0`, compiled 2022-10-11. It needs the Klipper image above from an SD card (`firmware.bin` on a FAT32 card, card in the board, power cycle); `scripts/flash-sdcard.sh` cannot be used because no Klipper build is answering.
+- **The link works from the board to the Pi but not yet the other way.** The boot message arrived, but Marlin did not answer `M115` sent from the Pi. The wire from Pi pin 8 to RX2 is the suspect; not yet rechecked. Before the link wires were fitted, the same tests showed nothing driving the Pi's receive pin (read low with a pull-down), which is a quick way to tell a missing wire from a silent board.
+- **The power relay works** from Moonraker on GPIO27 and is left off. With `klipper` bound to the relay in Moonraker, the Klipper service stays stopped while the printer is off.
 - **The host had no route to the internet during the install.** Every outbound connection timed out, so the repositories and the plugin were copied over from another computer. The owner opened it up later the same day; `git fetch` from GitHub and the package mirrors answer now.
 - The camera service fails to start; no camera has been set up.
 
@@ -136,7 +137,7 @@ State at the end of 2026-11-28:
 
 ## To check when someone is at the machine
 
-- Read the board's name off its silkscreen: the 2026-11-28 pin conversion rests on the owner's account that it is an SKR Mini E3 V3.0.
+- Flash the Klipper image and confirm the board answers. The board's identity is settled (see "Host").
 - First power-on with the new host: the startup heat, home and sweep are switched off in the host's `printer.cfg` (see "Config files"). Check that the mainboard answers, then the thermistor readings, before anything is heated or moved.
 - `PID_CALIBRATE` for hotend and bed and `PROBE_CALIBRATE`, replacing the placeholders in the host's `printer.cfg`.
 - Motor directions, the probe (`QUERY_PROBE` with the pin up and down) and the sensorless homing thresholds, which were last tuned on the other board.
