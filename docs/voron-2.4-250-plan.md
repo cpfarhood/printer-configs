@@ -15,30 +15,70 @@ The quantities come from Voron's own configurator for the 250 mm specification (
 
 The Mercury machines print 370 × 370 today. The owner's enclosed printer has a 256 mm bed, so the two would print parts of about the same size.
 
-## Decisions still open
+## Decided
 
-- **Toolhead.** Keep the Afterburner and its extruder (they are Voron parts and fit the X carriage), print a Stealthburner, or build the Voron Downdraft the owner named for pinky's rebuild on 2026-11-27 (with a Dragon HF hotend and an Orbiter 2 extruder; whether those were bought is not recorded here). The tables below assume the Afterburner.
-- **Probe.** Keep the Klicky dockable probe, change to Voron Tap, or use the BTT Eddy Duo that arrived on 2026-11-28. The tables below assume Klicky.
-- **Toolhead wiring.** A CAN umbilical with the Fly SHT42 board removes the X and Y cable chains and most of the high-flex wire in the list below. Assumed here.
+- **Size:** 250 mm (owner, 2026-11-29).
+- **Toolhead:** Voron Downdraft (owner, 2026-11-29). See "Toolhead" below for what that brings with it.
+- **Bed plate:** not ordered as of 2026-11-29. An ATP5 plate had been planned for pinky at its 370 mm size; this build needs 250 × 250 mm.
+
+## Still open
+
+- **Probe.** The Downdraft has no probe mount of its own. The BTT Eddy Duo that arrived on 2026-11-28 is assumed below; how it mounts on the X carriage beside a Downdraft has not been worked out. Voron Tap is the alternative: the Downdraft documents say Tap mounts for the CW2 pattern fit.
+- **Downdraft variant, hotend and extruder.** For pinky's rebuild the owner named the dual 5015 variant, a Dragon HF and an Orbiter 2 (2026-11-27). Not reconfirmed for this build, and whether any of it has been bought is not recorded here.
+- **Toolhead board.** The Mellow Fly SHT42 on hand bolts to the back of a NEMA17 motor, which an Orbiter 2 does not have, and the Downdraft's board mounts are for 36 mm boards and the two-part Stealthburner boards. A 36 mm board or a custom bracket is needed.
+- **Toolhead wiring.** A CAN umbilical removes the X and Y cable chains and most of the high-flex wire in the list below. Assumed here.
 - **Display.** KlipperScreen on an existing touchscreen in place of the Mini 12864.
-- **A/B motors.** Pinky's 1.8° LDO pair on the TMC2240s, with thebrain's four 0.9° motors on Z. Assumed here.
+- **Which motors go where.** Proposed under "Motors": the 0.9° motors on A and B, the 1.8° motors on Z.
+
+## Motors
+
+What the two machines have. The models are from comments in the config files; the owner confirmed the step angles on 2026-11-23.
+
+| From | Qty | Model | Step angle | Rated current |
+|---|---|---|---|---|
+| thebrain X, Y, Z, Z1 | 4 | OMC 17HM19-2004S | 0.9° | 2.0 A |
+| pinky X, Y | 2 | Fabreek Honey Badger 42HS48-25044A | 1.8° | 2.5 A |
+| pinky Z, Z1 | 2 | LDO 42STH48-2504AC | 1.8° | 2.5 A |
+
+A 2.4 needs two for A/B and four for Z. Voron's own list is 1.8° motors in all six places.
+
+**Proposed: 0.9° on A and B, 1.8° on Z.** Not yet agreed by the owner.
+
+- **Z gains nothing from 0.9°.** Each Z motor drives its belt through an 80:16 reduction and a 20-tooth pulley: 8 mm of gantry travel per motor turn. A 1.8° motor's full step is then 0.04 mm, so a 0.2 mm layer is five whole steps; a 0.9° motor makes that 0.02 mm, which no print can show. Z also moves slowly, so neither type is short of torque there.
+- **A and B are where it shows.** The belts run straight off 20-tooth pulleys, 40 mm per turn: a full step is 0.2 mm with 1.8° and 0.1 mm with 0.9°. A 0.9° motor is also about twice as stiff about its position as a 1.8° one of equal torque (source in [mercury-one-motion.md](mercury-one-motion.md)), so it follows very small moves better. On these machines thebrain (0.9°) followed Y moves down to about ±0.04 mm and pinky (1.8°) to about ±0.07 mm. That was never a controlled comparison, since the two frames have their own friction.
+- **The cost is top speed.** A 0.9° motor steps twice as fast for the same speed, so its torque falls away earlier. thebrain's pair ran clean to 400 mm/s and 10000 mm/s² on 2026-11-27, at 24 V and 1.35 A, moving a larger gantry than this one. Speed is not what this build is for, so no limit is expected.
+- **Z then takes pinky's four 1.8° motors:** two models, but the same step angle and rated current, so all four share one configuration and each has its own driver. Two 0.9° motors are left over as spares.
+
+The other way round (pinky's Honey Badgers on A/B, thebrain's four on Z) also works and gives four identical Z motors. It trades the finer positioning for speed the build does not need.
+
+## Toolhead: Voron Downdraft
+
+From the Downdraft's own documents (github.com/VoronDesign/voron-downdraft, read 2026-11-27):
+
+- It mounts on the CW2 carriage pattern and is listed as fitting the V2, so the standard 2.4 R2 X carriage takes it.
+- Two variants: dual 4010 or dual 5015 part fans. The dual 5015 one "may incur a small loss of X travel depending on the width of the front idlers".
+- Hotend fan is a 2510 axial. The Dragon SF/HF uses the "Front Mount Low" part and the hotend mount marked DRGN; the documents suggest the optional fan spacer for hotends prone to heat creep and name the Dragon HF.
+- The native extruder pattern is the Orbiter v2. LGX Lite and Sherpa Mini patterns fit with a spacer.
+- Board mounts exist for 36 mm boards, the two-part Stealthburner boards and older single boards; cable chain and umbilical mounts are both provided.
+- Up to three neopixels: one logo, one or two at the nozzle.
+- Part fans it lists for the 5015 variant include the GDStime 5015 at 8500 rpm; it advises the highest speed version available.
+
+What it changes in this plan: the two Afterburner toolheads, their extruders and their 4010 hotend fans do not carry over, and the toolhead's own parts move to the buy list.
 
 ## What carries over
 
 | Voron part | Qty | From | Notes |
 |---|---|---|---|
 | Controller with 7+ stepper outputs | 1 | BTT Octopus V1.1 (STM32F446) | Eight driver sockets. With the extruder on the toolhead board it drives A, B and four Z. |
-| TMC2209 drivers | 7 | On the Octopus already | Two TMC2240s are on order for A and B. |
+| TMC2209 drivers | 7 | On the Octopus already | Two TMC2240s were ordered for A and B on 2026-11-25. |
 | Raspberry Pi | 1 | Either printer's Pi 4 | One left over. |
-| NEMA17 motors, A and B | 2 | pinky: LDO 42STH48-2504AC, 1.8° | |
-| NEMA17 motors, Z | 4 | thebrain: OMC 17HM19-2004S, 0.9° | thebrain has four of these (X, Y, Z, Z1). Pinky's two Z motors are spares; their model is not recorded. |
-| Extruder and its motor | 1 | Either Afterburner toolhead | 50:17 geared. The drive-gear grub screw worked loose on thebrain on 2026-11-24. |
-| Hotend, 24 V | 1 | Either toolhead | 0.6 mm high-flow nozzle on both. Hotend model and thermistor type are not confirmed. |
-| Part fan 5015, hotend fan 4010 | 1 + 1 | Either toolhead | |
-| Toolhead board | 1 | Mellow Fly SHT42 (CAN) | Carries the extruder driver, the accelerometer, the X endstop and the probe input. |
+| NEMA17 motors, A and B | 2 | thebrain: OMC 17HM19-2004S, 0.9° (proposed) | See "Motors". Two more of these are left as spares. |
+| NEMA17 motors, Z | 4 | pinky: two Honey Badger 42HS48-25044A and two LDO 42STH48-2504AC, all 1.8° (proposed) | See "Motors". |
+| Hotend, 24 V | 1 | Either toolhead, if it is one the Downdraft has a mount for | 0.6 mm high-flow nozzle on both. Hotend model and thermistor type are not confirmed. **Check.** Otherwise the Dragon HF named for pinky. |
+| Part fans, 5015 | 2 | One from each Afterburner toolhead | For the dual 5015 Downdraft. **Check** their speed; the Downdraft documents advise the fastest version. |
 | CAN interface | 1 | USB CAN adapter | The Octopus can also act as the bridge. |
-| Probe | 1 | Klicky dockable probe | Replaces the inductive probe and its BAT85 diode. |
-| Z endstop | 1 | Nozzle-touch pin | Same arrangement Voron uses. |
+| Probe | 1 | BTT Eddy Duo (assumed) | Replaces the inductive probe and its BAT85 diode. USB or CAN, set by a switch on the probe. Mount not worked out. |
+| Z endstop | 1 | Nozzle-touch pin | Same arrangement Voron uses. Whether to keep it alongside the Eddy is not decided. |
 | X and Y endstop switches | 2 | Existing switches | **Check** they are the D2F type the printed parts hold. |
 | 24 V power supply | 1 | Either printer's supply | Voron specifies 200 W, because the bed is mains heated. **Check** the model and rating. |
 | 5 V supply for the Pi | 1 | Existing | **Check** how the Pis are powered today. |
@@ -92,7 +132,7 @@ The Ender 5 Plus frames do not supply these. Voron advises against V-slot extrus
 
 | Part | Qty | Notes |
 |---|---|---|
-| Cast aluminium plate (MIC6), 250 × 250 × 8 mm | 1 | |
+| Cast aluminium tooling plate (MIC6 or ATP5), 250 × 250 × 8 mm | 1 | Not ordered as of 2026-11-29. |
 | Silicone mains heater with thermistor, 200 × 200 mm, 300 W | 1 | The Mercury beds are 24 V and 377 × 370 mm; they do not fit. |
 | Solid-state relay (Omron G3A-210B-DC5 or equivalent) and DIN bracket | 1 | |
 | Thermal fuse, 150°C | 1 | |
@@ -112,6 +152,24 @@ The Ender 5 Plus frames do not supply these. Voron advises against V-slot extrus
 | 18 AWG and 20 AWG wire | 3 m each | |
 | CAN umbilical cable | 1 | In place of the X/Y cable chains and most of the 76 m of high-flex wire in the standard list |
 | Z cable chain, 10 × 15 mm, about 450 mm | 1 | Carries the A/B motor and endstop wiring up to the moving gantry; the bed does not move on a 2.4 |
+
+### Toolhead
+
+Quantities from the Downdraft's parts list. Anything already bought for pinky's rebuild comes off this list.
+
+| Part | Qty | Notes |
+|---|---|---|
+| Extruder, Orbiter v2 mounting pattern | 1 | Orbiter 2 named by the owner |
+| Hotend | 1 | Dragon HF named by the owner, unless an existing hotend is reused |
+| 2510 axial fan, 24 V | 1 | Hotend fan |
+| 5015 blower, 24 V | 2 | Only if the two existing ones are too slow |
+| Toolhead board, 36 mm, CAN | 1 | With an input the chosen probe can use, if the probe is wired through it |
+| Neopixels | 3 | |
+| M3 heat-set inserts | 14 | |
+| M3 square nuts (DIN 562) | 6 | |
+| M3 BHCS: ×6, ×8, ×12 | 4, 7, 2 | |
+| M3 SHCS: ×16, ×25, ×35 | 2, 2, 2 | |
+| M3×20 or M3×16 for the 5015 fans | 2 | ×20 with the fan spacer, ×16 without |
 
 ### Enclosure
 
@@ -154,13 +212,13 @@ Thread locker, rail grease (Mobil EP1 or EP2), PTFE tube, cable ties.
 
 ### Printed parts
 
-The full Voron 2.4 R2 set in ABS or ASA, printed on the owner's enclosed printer. **Check** that the longest parts for a 250 mm build fit its bed.
+The Voron 2.4 R2 set without its Stealthburner toolhead, plus the Downdraft set for the chosen fan variant and hotend, in ABS or ASA, printed on the owner's enclosed printer. **Check** that the longest parts for a 250 mm build fit its bed.
 
 ## Not needed from the standard list
 
-- Inductive probe and BAT85 diode (Klicky stays).
+- Inductive probe and BAT85 diode (the Eddy Duo is assumed).
 - Mini 12864 display (KlipperScreen).
-- BMG extruder kit and NEMA14 motor (the Afterburner's extruder stays).
+- BMG extruder kit and NEMA14 motor, the hotend kit and the 4010 hotend fan (the Downdraft brings its own).
 - X and Y cable chains.
 - Seven separate TMC2209s and the six 17HS19-2004S motors (covered above).
 
@@ -168,11 +226,11 @@ The full Voron 2.4 R2 set in ABS or ASA, printed on the owner's enclosed printer
 
 1. Length of each MGN12H rail.
 2. Model and rating of each 24 V supply, and how each Pi gets its 5 V.
-3. Pinky's Z motor model.
-4. Hotend model and thermistor type on each toolhead.
+3. The motor models, read from their labels: the table under "Motors" comes from config comments.
+4. Hotend model and thermistor type on each toolhead, and the speed of each 5015 fan.
 5. Count and type of pulleys, toothed idlers and F695 bearings.
 6. Length of thebrain's new 6 mm belts.
 
 ## What changes in this repo if it is built
 
-A new frame file for the 2.4 (CoreXY with four Z motors and `[quad_gantry_level]` in place of `[z_tilt]`), a pin map for the Octopus, and a notes page for the new printer. The toolhead, probe and macro files can carry over. The OrcaSlicer presets need a 250 mm bed and a mains bed's temperatures.
+A new frame file for the 2.4 (CoreXY with four Z motors and `[quad_gantry_level]` in place of `[z_tilt]`), a pin map for the Octopus, and a notes page for the new printer. The macro files can carry over. The toolhead and probe files will be new: a Downdraft on a 36 mm board, and the Eddy. The OrcaSlicer presets need a 250 mm bed and a mains bed's temperatures.
