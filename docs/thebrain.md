@@ -6,6 +6,8 @@ An Ender 5 Plus converted to a ZeroG Mercury One (CoreXY), then customised furth
 
 **Host reinstalled, 2026-11-25:** the Pi's boot drive failed that evening and the host was rebuilt on a blank MainsailOS image. Everything that lived only on the old drive is gone. All three boards connect and the saved values are back in place, but nothing has homed, probed or printed on the new host yet. See "Rebuilding the host".
 
+**Direction, 2026-11-29:** the owner is refocusing this machine and pinky into a teardown and a rebuild as one Voron 2.4 with a 250 mm bed. See [voron-2.4-250-plan.md](voron-2.4-250-plan.md). Not dismantled yet as far as these notes know.
+
 ## Hardware
 
 Checked on the machine unless marked otherwise. Several labels in the config files disagree with this table; the table is right.
