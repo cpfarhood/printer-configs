@@ -22,6 +22,7 @@ All by the owner on 2026-11-29.
 - **Size:** 250 mm.
 - **Toolhead:** Voron Downdraft, dual 5015 variant, with an Orbiter 2 extruder and a Dragon HF hotend. The owner has both. See "Toolhead" below for what that brings with it.
 - **Probe:** the BTT Eddy Duo that arrived on 2026-11-28.
+- **X carriage:** Voron Chariot, with its BTT Eddy mount. See "X carriage and probe mount".
 - **A/B drive:** all-wheel drive, with thebrain's four 0.9° motors, using the aTinyShellScript v2.4 AWD design (sold as the LDO CNC AWD kit). See "Motors" and "All-wheel drive".
 - **Controller:** a BTT Manta M8P V1.1 the owner found, in place of the Octopus V1.1, with a Raspberry Pi CM4 Lite as the host. See "Controller".
 - **Z motors:** pinky's four 1.8° motors.
@@ -29,10 +30,11 @@ All by the owner on 2026-11-29.
 
 ## Still open
 
-- **X carriage and Eddy mount.** Proposed: the Voron Chariot carriage with its BTT Eddy mount. See "X carriage and probe mount". Not yet agreed, and the Eddy Duo's fit on that mount is not confirmed.
-- **Eddy on USB or CAN,** and whether the nozzle-touch Z endstop stays alongside it.
+- **Eddy Duo's fit on the Chariot's BTT Eddy mount,** which the Chariot manual does not name, and the probe's offsets from the nozzle.
+- **Eddy on USB or CAN.** Proposed: USB. See "X carriage and probe mount".
+- **Nozzle-touch Z endstop.** The owner will keep it if it has value. Proposed: keep it. See "X carriage and probe mount".
 - **Which fans are on hand.** The owner probably has most or all of them.
-- **Toolhead board.** The owner expects to pick a BTT CAN board. The Mellow Fly SHT42 on hand bolts to the back of a NEMA17 motor, which an Orbiter 2 does not have. The Downdraft has mounts for 36 mm boards and for the two-part Stealthburner boards; BTT's CAN boards of those shapes are the EBB36 and the EBB SB2209 or SB2240 (names from BTT's board repository; which revision, and how each sits on a Downdraft, not checked).
+- **Toolhead board.** The owner expects to pick a BTT CAN board. See "Toolhead board: BTT's CAN boards compared".
 - **Toolhead wiring.** A CAN umbilical removes the X and Y cable chains and most of the high-flex wire in the list below. Assumed here.
 - **Display.** KlipperScreen on an existing touchscreen in place of the Mini 12864.
 
@@ -130,7 +132,39 @@ The Downdraft has no probe mount of its own. Voron's current X carriage, the **C
 - It carries one probe mount, chosen from four printed options: Beacon or Cartographer style eddy probes, **the BTT Eddy**, Klicky, or a Pinda style probe. The BTT Eddy mount has its own page in the assembly manual and its own line in the parts list.
 - It slides onto an MGN12 carriage, which is what a 2.4's X rail has.
 
-So the proposal is the Chariot with its BTT Eddy mount, in place of the 2.4 R2's stock X carriage. Two things are not confirmed: that the Eddy Duo has the same mounting shape as the Eddy the manual names, and the probe's offsets from the nozzle. BTT's manual says to mount an Eddy 2 to 3 mm above the nozzle tip.
+The owner agreed to the Chariot with its BTT Eddy mount on 2026-11-29, in place of the 2.4 R2's stock X carriage. Two things are not confirmed: that the Eddy Duo has the same mounting shape as the Eddy the manual names, and the probe's offsets from the nozzle. BTT's manual says to mount an Eddy 2 to 3 mm above the nozzle tip.
+
+**USB or CAN for the Eddy Duo.** Temperature compensation does not depend on the connection: BTT's manual gives it to the Eddy and the Eddy Duo and says only the Eddy Coil, the version wired to a toolhead board's I2C port, lacks it. Proposed: USB. The probe then has its own link to the host and adds nothing to the toolhead's CAN bus, and BTT says to load the CAN firmware while still on USB anyway, so USB is where it starts. It needs the Manta's USB hub turned on (see "Controller"). Not yet agreed.
+
+**Nozzle-touch Z endstop alongside the Eddy.** Proposed: keep it, and let the Eddy do the gantry levelling and the bed mesh. Reasoning, not a measurement:
+
+- This is the stock Voron arrangement: the pin sets where the nozzle is, the probe only compares one point of the bed with another. An inductive probe's reading drifts with temperature, and an eddy probe is the same kind of sensor.
+- With the pin setting Z, first-layer height does not depend on the Eddy's temperature calibration, and a nozzle change needs no new offset because the nozzle itself touches the pin.
+- It costs the parts already in the stock list (a switch and a pin) and needs a clean nozzle when homing.
+- The Eddy can also home Z by itself, which BTT's manual describes. Both can be tried on the finished printer and compared by how much the first layer varies from start to start.
+
+This is not the arrangement that gave thebrain its start-to-start scatter. That came from a chain of three things (a dockable switch probe, the pin, and a calculated offset between them); here the nozzle homes on the pin directly.
+
+## Toolhead board: BTT's CAN boards compared
+
+From BTT's board repository (github.com/bigtreetech/EBB, its README and sample configs, read 2026-11-29). The Downdraft has mounts for 36 mm boards and for the two-part Stealthburner boards. How each board sits in those mounts was not checked, and neither were price and availability.
+
+| | EBB36 V1.2 | EBB36 Gen 2 | EBB SB2209 (RP2040) | EBB SB2240/2209 V1.0 |
+|---|---|---|---|---|
+| Shape | 36 mm | 36 mm | Two-part Stealthburner | Two-part Stealthburner |
+| MCU | STM32G0B1 | STM32G0B1 | RP2040 | STM32G0B1 |
+| Extruder driver | TMC2209 | TMC2209 | TMC2209 | TMC2209 or TMC2240, by version |
+| Accelerometer | ADXL345 | LIS2DW | ADXL345 | ADXL345 |
+| Fan outputs | 2 | 2, and a third with a tachometer input | 2, and a 4-wire fan with tachometer | 2, and a 4-wire fan |
+| Hotend heater | 5 A | Not read | Not read | 5 A |
+| Hotend sensor | Thermistor or PT1000; PT100 on the MAX31865 version | Thermistor in the sample config | Thermistor, or MAX31865 | Thermistor or PT1000, and MAX31865 |
+| Board temperature sensor | No | Yes | Yes | Not read |
+| Neopixel output | Yes | Yes | Yes | Yes |
+| Endstop and probe inputs | Yes | Yes | Yes | Yes |
+
+What this toolhead needs from the board: an extruder driver for the Orbiter 2, a hotend heater output and sensor input for the Dragon HF, two fan outputs (the two 5015s share one, the 2510 takes the other), a neopixel output for three LEDs, an input for the X endstop, and an accelerometer. All four provide that. The Eddy Duo has its own connection and needs nothing from the board.
+
+Proposed: an **EBB36**, the Gen 2 if it can be had and otherwise the V1.2. A single round board is the simpler fit behind an Orbiter 2 than a two-part board laid out for the Stealthburner, and it uses the same chip family as the Manta. The SB2240's stronger driver is not needed for an Orbiter 2. Not yet agreed.
 
 ## Toolhead: Voron Downdraft
 
@@ -160,7 +194,7 @@ What it changes in this plan: the two Afterburner toolheads, their extruders and
 | Probe | 1 | BTT Eddy Duo | Replaces the inductive probe and its BAT85 diode. USB or CAN, set by a switch on the probe. Mount: see "X carriage and probe mount". |
 | Extruder | 1 | The owner's Orbiter 2 | |
 | Hotend | 1 | The owner's Dragon HF | |
-| Z endstop | 1 | Nozzle-touch pin | Same arrangement Voron uses. Whether to keep it alongside the Eddy is not decided. |
+| Z endstop | 1 | Nozzle-touch pin | Same arrangement Voron uses. Proposed to stay alongside the Eddy. |
 | X and Y endstop switches | 2 | Existing switches | **Check** they are the D2F type the printed parts hold. |
 | 24 V power supply | 1 | Either printer's supply | Voron specifies 200 W, because the bed is mains heated. **Check** the model and rating. |
 | Power relay | 1 | Existing GPIO relay | Optional on a Voron. |
@@ -242,7 +276,7 @@ Quantities from the Downdraft's parts list. Anything already bought for pinky's 
 |---|---|---|
 | 2510 axial fan, 24 V | 1 | Hotend fan |
 | 5015 blower, 24 V | 2 | Only if the two existing ones are too slow |
-| BTT CAN toolhead board | 1 | A 36 mm one or a two-part Stealthburner one. See "Still open". |
+| BTT CAN toolhead board | 1 | An EBB36 is proposed. See the comparison above. |
 | Neopixels | 3 | |
 | M3 heat-set inserts | 14 | |
 | M3 square nuts (DIN 562) | 6 | |
