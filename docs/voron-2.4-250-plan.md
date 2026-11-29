@@ -26,13 +26,14 @@ All by the owner on 2026-11-29.
 - **X carriage:** Voron Chariot, with its BTT Eddy mount. See "X carriage and probe mount".
 - **Toolhead board:** BTT EBB36 Gen 2, on CAN. See "Toolhead board: BTT's CAN boards compared".
 - **A/B drive:** all-wheel drive, with thebrain's four 0.9° motors, using the aTinyShellScript v2.4 AWD design (sold as the LDO CNC AWD kit). See "Motors" and "All-wheel drive".
-- **Controller:** a BTT Manta M8P V1.1 the owner found, in place of the Octopus V1.1, with a Raspberry Pi CM4 Lite as the host. See "Controller".
+- **Controller:** the BTT Octopus V1.1, with one of the donors' Raspberry Pi boards as the host. The Manta M8P and CM4 Lite named here earlier in the day go to the Voron V0 instead. See "Controller".
 - **Z motors:** pinky's four 1.8° motors.
 - **Bed plate:** not ordered yet. An ATP5 plate had been planned for pinky at its 370 mm size; this build needs 250 × 250 mm.
 
 ## Still open
 
 - **Eddy Duo's fit on the Chariot's BTT Eddy mount,** which the Chariot manual does not name, and the probe's offsets from the nozzle.
+- **CAN lead from the Octopus's RJ11 socket** to the EBB adapter board, and how the Pi is powered. See "Controller" and "CAN bus".
 - **Eddy Duo to toolboard cable,** and whether the Eddy Duo has a terminating resistor of its own. See "CAN bus".
 - **The Dragon HF's temperature sensor type** (thermistor or PT1000), for the toolboard's config.
 - **Which fans are on hand.** The owner probably has most or all of them.
@@ -62,8 +63,8 @@ Why the 0.9° motors belong on A/B and not on Z:
 
 What all-wheel drive asks for beyond the motors:
 
-- **Driver sockets.** Four A/B and four Z motors fill all eight sockets on the Manta M8P. The extruder then has to run from the toolhead board.
-- **Drivers.** The two motors on one belt share its load, so all four A/B motors should have the same driver type and settings. The Octopus carries eight TMC2209s (owner, 2026-11-29): four for Z and four for A/B, with nothing to buy. thebrain ran these same motors on TMC2209s at 1.35 A. The two TMC2240s ordered on 2026-11-25 for a two-motor A/B are then spare; using them would mean buying two more, and the Manta manuals do not name the TMC2240 among the drivers they support (see "Controller").
+- **Driver sockets.** Four A/B and four Z motors fill all eight sockets on the Octopus. The extruder then has to run from the toolhead board.
+- **Drivers.** The two motors on one belt share its load, so all four A/B motors should have the same driver type and settings. The Octopus carries eight TMC2209s (owner, 2026-11-29): four for Z and four for A/B, with nothing to buy. thebrain ran these same motors on TMC2209s at 1.35 A. The two TMC2240s ordered on 2026-11-25 for a two-motor A/B are then spare; using them would mean buying two more.
 - **Power.** Voron's 200 W figure for the 24 V supply is for a printer with six frame motors. This build has eight. **Check** the supply's rating (already on the list below).
 - **Parts.** Front motor mounts, two more motor pulleys and whatever the chosen design changes about belts and idlers. See "All-wheel drive".
 - **Config.** A second stepper section on each of A and B (`stepper_x1`, `stepper_y1`), each with its own driver section.
@@ -99,31 +100,28 @@ In the config it is one more stepper on each belt. Its documents say to test eac
 
 Sources: printer-docs.pages.dev/v2.4/awd, github.com/aTinyShellScript/v2.4_AWD, github.com/Monolith3D/LDO_Monolith_Gantry_Kits, github.com/Monolith3D/Toolheads_for_Monolith, github.com/MakerBogans/Fourbie, github.com/mammoth-3D/Mammoth-FDM-MODs.
 
-## Controller: BTT Manta M8P V1.1
+## Controller: BTT Octopus V1.1
 
-The owner found a Manta M8P on 2026-11-29 and will use it in place of the Octopus V1.1. It is a **V1.1** with the STM32G0B1 chip, and the host is a **Raspberry Pi CM4 Lite** the owner has (marked "r1-3"). From BTT's manual for the V1.0 and V1.1 boards (github.com/bigtreetech/Manta-M8P, read 2026-11-29):
+The Octopus V1.1 the owner already has runs this printer, with one of the donors' Raspberry Pi 4 boards as the host. For part of 2026-11-29 the plan used a Manta M8P V1.1 and a CM4 Lite the owner had found. The owner then gave that pair to the Pandora's Box conversion of the Voron V0 (slappysquirrel), a design laid out around a Manta M8P, and put the Octopus back here.
 
-| | Manta M8P V1.1 |
+From BTT's schematic and pin-out drawing (github.com/bigtreetech/BIGTREETECH-OCTOPUS-V1.0, whose notes say the V1.0 and V1.1 schematics are the same) and Klipper's sample config for the board, read 2026-11-29:
+
+| | Octopus V1.1 |
 |---|---|
-| MCU | STM32G0B1VET6, the same chip family as the SKR Mini E3 V3 boards in the other printers |
-| Motor driver sockets | 8 (Motor3 has two connectors) |
-| Driver modes | UART, SPI or step/dir, set by jumpers |
-| Motor supply | The board's 12/24 V supply, or a separate supply up to 56 V |
-| CAN | A CAN connector was added in V1.1 |
-| Host | A Raspberry Pi CM4 or BTT CB1 plugged into the board, powered by the board |
+| MCU | STM32F446ZET6 with a 12 MHz crystal on BTT's schematic. Klipper's sample config says the board may carry an STM32F429 instead. **Check** the marking on the chip. |
+| Motor driver sockets | 8 (Motor2 has two connectors) |
+| Host link | USB-C, on PA11/PA12 |
+| CAN | MCP2542 transceiver on PD0/PD1, out on the RJ11 socket |
 | Heater outputs | Bed, and four heater cartridges |
-| Fan outputs | Four 2-wire and three 4-wire controlled fans, selectable 5, 12 or 24 V, 1 A each |
-| Heaters, drivers and fans together | Under 12 A |
+| Fan outputs | Six controlled and two always on, each selectable 5, 12 or 24 V |
+| Temperature inputs | Bed, four thermistors and one PT100 input |
 
 What follows from that:
 
-- **The donors' Pi 4 boards are not needed** for this printer. A CM4 Lite has no storage of its own and boots from a microSD card in the Manta's slot.
-- **USB ports are off by default with a CM4.** The manual says to add `dtoverlay=dwc2,dr_mode=host` to the Pi's `config.txt` to turn the Manta's USB hub on. Flashing the Eddy Duo over USB and using a USB CAN adapter both need that.
-- **Firmware build**, from the manual: STM32G0B1, 8 KiB bootloader, 8 MHz crystal, USB on PA11/PA12. It is flashed from an SD card in the board's own slot (`firmware.bin`) or over USB.
-- **Pin map:** Klipper ships a sample for this exact board, `generic-bigtreetech-manta-m8p-v1.1.cfg`.
-- **Drivers named as supported:** TMC5160, TMC2209, TMC2225, TMC2226, TMC2208, TMC2130 and several step/dir types. The TMC2240 is not in the list. That does not prove it will not work, but it has not been checked.
-- The eight TMC2209s move over from the Octopus.
-- Not recorded: whether this CM4 has wireless, and its memory size. The Manta has a wired network port.
+- **Host.** A separate Pi, on USB. How it is powered has not been worked out; the board has a header marked for a Raspberry Pi with 5 V, ground and a serial pair (PD5/PD6).
+- **Firmware build**, from Klipper's sample config: for the STM32F446 a 32 KiB bootloader and a 12 MHz crystal, for the STM32F429 a 32 KiB bootloader and an 8 MHz crystal. USB is on PA11/PA12.
+- **Pin map:** Klipper ships `generic-bigtreetech-octopus-v1.1.cfg`. Its header warns against using it on an Octopus Pro.
+- **Drivers:** the eight TMC2209s already on the board stay where they are.
 
 ## X carriage and probe mount
 
@@ -148,32 +146,35 @@ This is not the arrangement that gave thebrain its start-to-start scatter. That 
 
 ## CAN bus
 
-The owner's choices on 2026-11-29: the bus runs from the Manta itself, and the Eddy Duo is cabled to the toolhead. Both turn out to be supported by the boards. Nothing here has been wired yet.
+The owner's choices on 2026-11-29: the bus runs from the controller itself, and the Eddy Duo is cabled to the toolhead. Both are supported by the boards. Nothing here has been wired yet.
 
 ```
-Manta M8P V1.1  ──CAN pair──  EBB adapter board  ──power + CAN cable──  EBB36 Gen 2  ──passthrough port──  Eddy Duo
-  (bridge,                     (24 V in)                                 (120 Ω on)                         (switch at CAN)
-   120 Ω on)
+Octopus V1.1  ──CAN pair──  EBB adapter board  ──power + CAN cable──  EBB36 Gen 2  ──passthrough port──  Eddy Duo
+  (bridge,                   (24 V in)                                 (120 Ω on)                         (switch at CAN)
+   terminator fixed)
 ```
 
-**Manta end.** From the V1.1 schematic (BTT's board repository): an MCP2542FD CAN transceiver, two 2-pin CAN connectors that carry only the two CAN wires, and a 120 Ω terminating resistor switched by jumper J14. Klipper can build this chip as a "USB to CAN bus bridge" with CAN on PD12/PD13, which are the pins Klipper's sample config names for this board. From Klipper's CAN documentation, bridge mode means:
+**Octopus end.** From BTT's schematic: an MCP2542 CAN transceiver on PD0 (receive) and PD1 (transmit), with the CAN pair on the board's RJ11 socket. Two 59 Ω resistors sit across the pair as a terminator. They are soldered in, with no jumper, so the Octopus has to be at one end of the bus, which it is here. Klipper's build options offer "USB to CAN bus bridge" with CAN on PD0/PD1 for both chips the board may carry. From Klipper's CAN documentation, bridge mode means:
 
-- The host sees the Manta as a CAN adapter (`can0`). The Manta's own MCU is then configured by `canbus_uuid`, not by a serial path.
+- The host sees the Octopus as a CAN adapter (`can0`). The Octopus's own MCU is then configured by `canbus_uuid`, not by a serial path.
+- The Octopus has to be connected to the Pi by USB, not by the serial header.
 - `can0` needs an interface file with `allow-hotplug`, so it comes back after a firmware restart.
 - The bus speed is set when the firmware is built. Klipper recommends 1000000 in this mode.
-- It needs a working bus with at least one other device and both terminators in place, or even the Manta itself can show sporadic errors.
+- It needs a working bus with at least one other device and both terminators in place, or even the Octopus itself can show sporadic errors.
+
+The lead from the Octopus needs an RJ11 plug. BTT's pin-out drawing marks which contacts are CAN H and CAN L; **check** them with a meter against the transceiver before connecting anything.
 
 **Toolhead board.** From the EBB36 Gen 2 manual (BTT wiki, manual v1.1 of October 2025):
 
-- It comes with a small adapter board that sits in the electronics bay and must not be bypassed, because part of the board's protection lives on it. 24 V goes into the adapter's input terminals, which are fused; the CAN pair from the Manta goes into its 2-pin connector marked H and L; one supplied cable then carries 24 V and CAN from the adapter's combined port up to the toolboard's XT30-style input.
+- It comes with a small adapter board that sits in the electronics bay and must not be bypassed, because part of the board's protection lives on it. 24 V goes into the adapter's input terminals, which are fused; the CAN pair from the Octopus goes into its 2-pin connector marked H and L; one supplied cable then carries 24 V and CAN from the adapter's combined port up to the toolboard's XT30-style input.
 - A jumper on the toolboard selects CAN, and a second jumper switches in its 120 Ω terminator.
 - It has a passthrough port that follows the same selection. In CAN mode its four pins are 5 V, CAN L, CAN H and GND.
 
 **Eddy Duo.** BTT's Eddy manual has a wiring diagram for an Eddy Duo on an (older) EBB36 over CAN: the probe's four pins are 5 V, CAN L, CAN H and GND, with the probe's switch at CAN. The Gen 2's passthrough port supplies exactly those four on one connector, so the probe plugs into the toolboard and needs no cable of its own down the umbilical. Not confirmed: the passthrough port's connector type, and whether a ready-made cable fits between it and the probe's 1.5 mm pitch connector. A short cable may have to be made, checking each pin against both boards' markings.
 
-**Termination.** Klipper's documentation asks for exactly two 120 Ω resistors, one at each end. Here that is the Manta's jumper J14 and the EBB36's 120 Ω jumper, with the Eddy on a short branch off the toolboard. The check, from the same documentation: with the printer off, a meter across CAN H and CAN L should read about 60 Ω. Whether the Eddy Duo carries a terminator of its own is not known; a reading near 40 Ω would say it does.
+**Termination.** Klipper's documentation asks for exactly two 120 Ω resistors, one at each end. Here that is the Octopus's fixed pair (118 Ω) and the EBB36's 120 Ω jumper, with the Eddy on a short branch off the toolboard. The check, from the same documentation: with the printer off, a meter across CAN H and CAN L should read about 60 Ω. Whether the Eddy Duo carries a terminator of its own is not known; a reading near 40 Ω would say it does.
 
-**Speed.** All three are built for 1000000: the Manta in bridge mode, the EBB36 (CAN on PB12/PB13) and the Eddy Duo. The Eddy's CAN firmware is a separate build (RP2040, flash chip `GENERIC_03H` with `CLKDIV 4`), and BTT says to flash it while the probe is still in USB mode and then move its switch to CAN, so the probe needs a USB connection once.
+**Speed.** All three are built for 1000000: the Octopus in bridge mode, the EBB36 (CAN on PB12/PB13) and the Eddy Duo. The Eddy's CAN firmware is a separate build (RP2040, flash chip `GENERIC_03H` with `CLKDIV 4`), and BTT says to flash it while the probe is still in USB mode and then move its switch to CAN, so the probe needs a USB connection once.
 
 Other facts from BTT's Eddy manual: the probe runs on 5 V, and its rated ambient temperature is 60°C or less.
 
@@ -198,7 +199,7 @@ From BTT's board repository (github.com/bigtreetech/EBB, its README and sample c
 
 What this toolhead needs from the board: an extruder driver for the Orbiter 2, a hotend heater output and sensor input for the Dragon HF, two fan outputs (the two 5015s share one, the 2510 takes the other), a neopixel output for three LEDs, an input for the X endstop, and an accelerometer. All four provide that. The Eddy Duo has its own connection and needs nothing from the board.
 
-**The owner chose the EBB36 Gen 2 on 2026-11-29.** A single 36 mm board is the simpler fit behind an Orbiter 2 than a two-part board laid out for the Stealthburner, and it uses the same chip family as the Manta. From BTT's sample config for it: the firmware is built for the STM32G0B1 with an 8 MHz crystal and CAN on PB12/PB13, and its accelerometer is a LIS2DW, so the config uses `[lis2dw]` where the other printers use `[adxl345]`. From the Gen 2 manual (BTT wiki, read 2026-11-29):
+**The owner chose the EBB36 Gen 2 on 2026-11-29.** A single 36 mm board is the simpler fit behind an Orbiter 2 than a two-part board laid out for the Stealthburner. From BTT's sample config for it: the firmware is built for the STM32G0B1 with an 8 MHz crystal and CAN on PB12/PB13, and its accelerometer is a LIS2DW, so the config uses `[lis2dw]` where the other printers use `[adxl345]`. From the Gen 2 manual (BTT wiki, read 2026-11-29):
 
 | | EBB36 Gen 2 |
 |---|---|
@@ -235,13 +236,13 @@ What it changes in this plan: the two Afterburner toolheads, their extruders and
 
 | Voron part | Qty | From | Notes |
 |---|---|---|---|
-| Controller with 8 stepper outputs | 1 | BTT Manta M8P V1.1 (STM32G0B1) | Eight driver sockets: four A/B and four Z fill it. The extruder runs from the toolhead board. The Octopus V1.1 is left over. |
+| Controller with 8 stepper outputs | 1 | BTT Octopus V1.1 | Eight driver sockets: four A/B and four Z fill it. The extruder runs from the toolhead board. |
 | Stepper drivers | 8 | The eight TMC2209s on the Octopus | Four for Z and four for A/B. See "Motors". The two TMC2240s ordered on 2026-11-25 are spare. |
-| Host | 1 | The owner's Raspberry Pi CM4 Lite, on the Manta | Needs a microSD card. The donors' Pi 4 boards are left over. |
+| Host | 1 | One of the donors' Raspberry Pi 4 boards | On USB to the Octopus. The other is left over. |
 | NEMA17 motors, A and B | 4 | thebrain: OMC 17HM19-2004S, 0.9° | All-wheel drive. See "Motors". |
 | NEMA17 motors, Z | 4 | pinky: two Honey Badger 42HS48-25044A and two LDO 42STH48-2504AC, all 1.8° | See "Motors". |
 | Fans | | The owner's stock; "most if not all" are probably on hand | Two 5015 blowers and one 2510 for the Downdraft, three 60 mm for the electronics bay and exhaust. **Check** the 5015s' speed; the Downdraft documents advise the fastest version. |
-| CAN interface | 1 | The Manta M8P itself, as a USB to CAN bridge | See "CAN bus". The donors' USB CAN adapter is left over. |
+| CAN interface | 1 | The Octopus itself, as a USB to CAN bridge | See "CAN bus". The donors' USB CAN adapter is left over. |
 | Probe | 1 | BTT Eddy Duo | Replaces the inductive probe and its BAT85 diode. On CAN, set by a switch on the probe. Mount: see "X carriage and probe mount". |
 | Extruder | 1 | The owner's Orbiter 2 | |
 | Hotend | 1 | The owner's Dragon HF | |
@@ -411,8 +412,8 @@ The Voron 2.4 R2 set without its Stealthburner toolhead and X carriage, plus the
 4. The Dragon HF's temperature sensor type, and the speed of each 5015 fan.
 5. Count and type of pulleys, toothed idlers and F695 bearings.
 6. Length of thebrain's new 6 mm belts.
-7. Whether the CM4 has wireless, and its memory size.
+7. The chip marking on the Octopus (STM32F446 or STM32F429), which sets the firmware build.
 
 ## What changes in this repo if it is built
 
-A new frame file for the 2.4 (CoreXY with two motors on each of A and B, four Z motors and `[quad_gantry_level]` in place of `[z_tilt]`), a pin map for the Manta M8P V1.1 (from Klipper's sample for the board) and its firmware build settings, and a notes page for the new printer. The macro files can carry over. The toolhead and probe files will be new: a Downdraft on an EBB36 Gen 2, and the Eddy. The OrcaSlicer presets need a 250 mm bed and a mains bed's temperatures.
+A new frame file for the 2.4 (CoreXY with two motors on each of A and B, four Z motors and `[quad_gantry_level]` in place of `[z_tilt]`), a pin map for the Octopus V1.1 (from Klipper's sample for the board) and its firmware build settings, and a notes page for the new printer. The macro files can carry over. The toolhead and probe files will be new: a Downdraft on an EBB36 Gen 2, and the Eddy. The OrcaSlicer presets need a 250 mm bed and a mains bed's temperatures.
