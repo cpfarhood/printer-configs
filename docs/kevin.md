@@ -303,7 +303,8 @@ What it took to load them:
 State afterwards:
 
 - The plugin reaches the server over HTTP and is linked (the server returns the printer's record).
-- **Its live connection to the server does not stay up.** The server accepts the connection, sends its first message, and closes it about half a second later with WebSocket code 1011 (an internal error on the server's side). A test connection from the host that sent nothing at all was closed the same way, so the cause is on the server, not in what the printer sends. The plugin retries continuously. Not resolved here.
+- **Its live connection to the server did not stay up at first.** The server accepted the connection, sent its first message, and closed it about half a second later with WebSocket code 1011 (an internal error on the server's side). A test connection from the host that sent nothing at all was closed the same way, so the cause was on the server. The owner fixed the server the same morning; since 10:27 the connection has held.
+- **Never open a second connection with the printer's link token.** A repeat of that test, made after the server was fixed, was a second connection on the same token. The server closed both with code 4321, and the plugin logs "Shared auth_token detected. Shutting down" and stops reconnecting until its service is restarted. To check the connection, read `moonraker-obico.log` instead.
 - With no camera, the plugin logs a failed snapshot every couple of seconds and its video stream does not start. Failure detection needs a camera.
 
 ## Behaviour inherited from shared files
