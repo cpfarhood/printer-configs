@@ -22,17 +22,18 @@ All by the owner on 2026-11-29.
 - **Size:** 250 mm.
 - **Toolhead:** Voron Downdraft, dual 5015 variant, with an Orbiter 2 extruder. See "Toolhead" below for what that brings with it.
 - **Probe:** the BTT Eddy Duo that arrived on 2026-11-28.
-- **A/B drive:** all-wheel drive, with thebrain's four 0.9° motors. See "Motors".
+- **A/B drive:** all-wheel drive, with thebrain's four 0.9° motors. See "Motors" and "All-wheel drive".
+- **Controller:** a BTT Manta M8P the owner found, in place of the Octopus V1.1. See "Controller".
+- **Hotend:** Dragon HF.
 - **Z motors:** pinky's four 1.8° motors.
 - **Bed plate:** not ordered yet. An ATP5 plate had been planned for pinky at its 370 mm size; this build needs 250 × 250 mm.
 
 ## Still open
 
-- **Which all-wheel-drive design.** A stock 2.4 has two A/B motors at the back and idlers at the front. Driving the front as well is a community modification, not part of the Voron 2.4 R2 parts set, and its own parts are not in the lists below.
-- **A/B drivers.** See "Motors".
+- **Which all-wheel-drive design.** The owner has not chosen. See "All-wheel drive" for what was found. Its parts are not in the lists below.
+- **Which Manta M8P, and its core board.** See "Controller".
 - **Eddy mount.** The Downdraft has no probe mount of its own, so the Eddy hangs off the X carriage. The mount and its offsets have not been worked out, and neither has whether the nozzle-touch Z endstop stays.
-- **Hotend.** A Dragon HF was named for pinky's rebuild on 2026-11-27. Not reconfirmed for this build.
-- **What has already been bought** of the Downdraft's parts.
+- **What is already on hand** of the Downdraft's parts. The owner probably has most or all of the fans; the Orbiter 2 and the Dragon HF were not mentioned.
 - **Toolhead board.** The Mellow Fly SHT42 on hand bolts to the back of a NEMA17 motor, which an Orbiter 2 does not have, and the Downdraft's board mounts are for 36 mm boards and the two-part Stealthburner boards. A 36 mm board or a custom bracket is needed.
 - **Toolhead wiring.** A CAN umbilical removes the X and Y cable chains and most of the high-flex wire in the list below. Assumed here.
 - **Display.** KlipperScreen on an existing touchscreen in place of the Mini 12864.
@@ -60,11 +61,45 @@ Why the 0.9° motors belong on A/B and not on Z:
 
 What all-wheel drive asks for beyond the motors:
 
-- **Driver sockets.** Four A/B and four Z motors fill all eight sockets on the Octopus V1.1. The extruder then has to run from the toolhead board.
-- **Drivers.** Two TMC2240s were ordered on 2026-11-25 for a two-motor A/B. The two motors on one belt share its load, so the plan should give all four A/B motors the same driver type and settings: two more TMC2240s, or TMC2209s on all four. How many TMC2209s are on the Octopus is not recorded; with four needed for Z, **check** the count before choosing.
+- **Driver sockets.** Four A/B and four Z motors fill all eight sockets on the Manta M8P. The extruder then has to run from the toolhead board.
+- **Drivers.** The two motors on one belt share its load, so all four A/B motors should have the same driver type and settings. The Octopus carries eight TMC2209s (owner, 2026-11-29): four for Z and four for A/B, with nothing to buy. thebrain ran these same motors on TMC2209s at 1.35 A. The two TMC2240s ordered on 2026-11-25 for a two-motor A/B are then spare; using them would mean buying two more, and the Manta manuals do not name the TMC2240 among the drivers they support (see "Controller").
 - **Power.** Voron's 200 W figure for the 24 V supply is for a printer with six frame motors. This build has eight. **Check** the supply's rating (already on the list below).
-- **Parts.** Front motor mounts, two more motor pulleys and whatever the chosen design changes about belts and idlers.
+- **Parts.** Front motor mounts, two more motor pulleys and whatever the chosen design changes about belts and idlers. See "All-wheel drive".
 - **Config.** A second stepper section on each of A and B (`stepper_x1`, `stepper_y1`), each with its own driver section.
+
+## All-wheel drive: designs found
+
+A stock 2.4 has two A/B motors at the back and idlers at the front. Driving the front as well is a community modification. Read on 2026-11-29 from each project's own pages; none has been tried here.
+
+| Design | What it is | Does it suit this build |
+|---|---|---|
+| aTinyShellScript v2.4 AWD, also sold as the LDO CNC AWD kit | Aluminium front and rear motor plates with printed parts, 6 mm belts, NEMA14 or NEMA17 front motors | It keeps the stock XY joints, so the standard carriage and the Downdraft stay. The A/B belts are replaced and their path is swapped against stock (the back-right motor takes the lower belt). Its documents say to expect to lose 25 × 25 to 40 × 40 mm of bed at each front corner with NEMA17 front motors (10 × 10 to 20 × 20 mm with NEMA14), and to set that as an exclusion zone in the slicer. |
+| Monolith gantry, LDO CNC kit, 2WD or AWD | Replaces the XY joints and motor mounts with milled parts; its own belt path; 6 mm or 9/10 mm belts; "intended for standard 250-350 mm bed sizes" | The toolhead has to support Monolith's belt path, and the Downdraft is not on its list of compatible toolheads. Motors need a 5 mm shaft at least 37 mm long for its double-shear mounts. Its own documents say AWD only pays off when the frame, panels and toolhead are stiff enough, and call 2WD the safer start. |
+| Fourbie (MakerBogans) | AWD with rails on top of the extrusions and a carbon tube X beam | Built around the VZ printhead's belt spacing. Not for a Downdraft. |
+| Mammoth-3D AWD gantry | A full gantry | Published for 300 and 350 mm only. |
+
+Of these, only the first keeps the Downdraft and the stock gantry parts. With thebrain's NEMA17 motors at the front it costs the two front corners of a 250 mm bed.
+
+Sources: printer-docs.pages.dev/v2.4/awd, github.com/aTinyShellScript/v2.4_AWD, github.com/Monolith3D/LDO_Monolith_Gantry_Kits, github.com/Monolith3D/Toolheads_for_Monolith, github.com/MakerBogans/Fourbie, github.com/mammoth-3D/Mammoth-FDM-MODs.
+
+## Controller: BTT Manta M8P
+
+The owner found a Manta M8P on 2026-11-29 and will use it in place of the Octopus V1.1. From BTT's manuals for the board (github.com/bigtreetech/Manta-M8P, read 2026-11-29):
+
+| | V1.0 and V1.1 | V2.0 |
+|---|---|---|
+| MCU | STM32G0B1VET6 | STM32H723ZET6 |
+| Motor driver sockets | 8 (Motor3 has two connectors) | 8 (Motor3 has two connectors) |
+| Driver modes | UART, SPI or step/dir, set by jumpers | UART, SPI or step/dir, set by jumpers |
+| Motor supply | Board supply, or a separate supply up to 56 V | 24 V, or a separate 24–60 V supply |
+| CAN connector | Listed among the changes in V1.1 | Yes |
+| Host | A Raspberry Pi CM4 or BTT CB1 plugged into the board | The same |
+| Heaters, drivers and fans together | Under 12 A | Under 12 A |
+
+- **Which version it is** is not recorded. It is printed on the board. The firmware build and the pin map differ between them.
+- **It has no host of its own.** A CM4 or a CB1 plugs into it, and the board powers that module. Whether one is on hand is not recorded; if not, it goes on the buy list. The donors' Pi 4 boards are then not needed for this printer.
+- **Drivers named as supported** in both manuals: TMC5160, TMC2209, TMC2225, TMC2226, TMC2208, TMC2130 and several step/dir types. The TMC2240 is not in either list. That does not prove it will not work, but it has not been checked.
+- The eight TMC2209s move over from the Octopus.
 
 ## Toolhead: Voron Downdraft
 
@@ -84,19 +119,17 @@ What it changes in this plan: the two Afterburner toolheads, their extruders and
 
 | Voron part | Qty | From | Notes |
 |---|---|---|---|
-| Controller with 8 stepper outputs | 1 | BTT Octopus V1.1 (STM32F446) | Eight driver sockets: four A/B and four Z fill it. The extruder runs from the toolhead board. |
-| Stepper drivers | 8 | TMC2209s on the Octopus already, count not recorded; two TMC2240s ordered on 2026-11-25 | Four for Z and four alike for A/B. See "Motors". **Check** the count. |
-| Raspberry Pi | 1 | Either printer's Pi 4 | One left over. |
+| Controller with 8 stepper outputs | 1 | BTT Manta M8P, version to be confirmed | Eight driver sockets: four A/B and four Z fill it. The extruder runs from the toolhead board. The Octopus V1.1 is left over. |
+| Stepper drivers | 8 | The eight TMC2209s on the Octopus | Four for Z and four for A/B. See "Motors". The two TMC2240s ordered on 2026-11-25 are spare. |
+| Host | 1 | A CM4 or CB1 on the Manta, if one is on hand | **Check.** The donors' Pi 4 boards do not plug into a Manta. |
 | NEMA17 motors, A and B | 4 | thebrain: OMC 17HM19-2004S, 0.9° | All-wheel drive. See "Motors". |
 | NEMA17 motors, Z | 4 | pinky: two Honey Badger 42HS48-25044A and two LDO 42STH48-2504AC, all 1.8° | See "Motors". |
-| Hotend, 24 V | 1 | Either toolhead, if it is one the Downdraft has a mount for | 0.6 mm high-flow nozzle on both. Hotend model and thermistor type are not confirmed. **Check.** Otherwise the Dragon HF named for pinky. |
-| Part fans, 5015 | 2 | One from each Afterburner toolhead | For the dual 5015 Downdraft. **Check** their speed; the Downdraft documents advise the fastest version. |
-| CAN interface | 1 | USB CAN adapter | The Octopus can also act as the bridge. |
+| Fans | | The owner's stock; "most if not all" are probably on hand | Two 5015 blowers and one 2510 for the Downdraft, three 60 mm for the electronics bay and exhaust. **Check** the 5015s' speed; the Downdraft documents advise the fastest version. |
+| CAN interface | 1 | USB CAN adapter | The manuals for the Manta M8P V1.1 and V2.0 list a CAN connector on the board itself. |
 | Probe | 1 | BTT Eddy Duo | Replaces the inductive probe and its BAT85 diode. USB or CAN, set by a switch on the probe. Mount not worked out. |
 | Z endstop | 1 | Nozzle-touch pin | Same arrangement Voron uses. Whether to keep it alongside the Eddy is not decided. |
 | X and Y endstop switches | 2 | Existing switches | **Check** they are the D2F type the printed parts hold. |
 | 24 V power supply | 1 | Either printer's supply | Voron specifies 200 W, because the bed is mains heated. **Check** the model and rating. |
-| 5 V supply for the Pi | 1 | Existing | **Check** how the Pis are powered today. |
 | Power relay | 1 | Existing GPIO relay | Optional on a Voron. |
 | Display | 1 | Existing touchscreen | KlipperScreen. |
 | Camera, neopixels | | Existing | Not in the Voron list. |
@@ -175,7 +208,7 @@ Quantities from the Downdraft's parts list. Anything already bought for pinky's 
 | Part | Qty | Notes |
 |---|---|---|
 | Orbiter 2 extruder | 1 | |
-| Hotend | 1 | Dragon HF named by the owner, unless an existing hotend is reused |
+| Dragon HF hotend | 1 | |
 | 2510 axial fan, 24 V | 1 | Hotend fan |
 | 5015 blower, 24 V | 2 | Only if the two existing ones are too slow |
 | Toolhead board, 36 mm, CAN | 1 | With an input the chosen probe can use, if the probe is wired through it |
@@ -240,13 +273,13 @@ The Voron 2.4 R2 set without its Stealthburner toolhead, plus the Downdraft set 
 ## Before ordering: checks on the donors
 
 1. Length of each MGN12H rail.
-2. Model and rating of each 24 V supply, and how each Pi gets its 5 V.
+2. Model and rating of each 24 V supply.
 3. The motor models, read from their labels: the table under "Motors" comes from config comments.
 4. Hotend model and thermistor type on each toolhead, and the speed of each 5015 fan.
 5. Count and type of pulleys, toothed idlers and F695 bearings.
 6. Length of thebrain's new 6 mm belts.
-7. How many TMC2209 drivers are on the Octopus.
+7. Which Manta M8P it is (V1.0, V1.1 or V2.0, printed on the board) and whether a CM4 or CB1 is on hand.
 
 ## What changes in this repo if it is built
 
-A new frame file for the 2.4 (CoreXY with two motors on each of A and B, four Z motors and `[quad_gantry_level]` in place of `[z_tilt]`), a pin map for the Octopus, and a notes page for the new printer. The macro files can carry over. The toolhead and probe files will be new: a Downdraft on a 36 mm board, and the Eddy. The OrcaSlicer presets need a 250 mm bed and a mains bed's temperatures.
+A new frame file for the 2.4 (CoreXY with two motors on each of A and B, four Z motors and `[quad_gantry_level]` in place of `[z_tilt]`), a pin map and firmware build for the Manta M8P, and a notes page for the new printer. The macro files can carry over. The toolhead and probe files will be new: a Downdraft on a 36 mm board, and the Eddy. The OrcaSlicer presets need a 250 mm bed and a mains bed's temperatures.
