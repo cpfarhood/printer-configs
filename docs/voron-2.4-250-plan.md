@@ -21,7 +21,8 @@ All by the owner on 2026-11-29.
 
 - **Size:** 250 mm.
 - **Toolhead:** Voron Downdraft, dual 5015 variant, with an Orbiter 2 extruder and a Dragon HF hotend. The owner has both. See "Toolhead" below for what that brings with it.
-- **Probe:** the BTT Eddy Duo that arrived on 2026-11-28.
+- **Probe:** the BTT Eddy Duo that arrived on 2026-11-28, on CAN.
+- **Z endstop:** the nozzle-touch pin stays, alongside the Eddy.
 - **X carriage:** Voron Chariot, with its BTT Eddy mount. See "X carriage and probe mount".
 - **Toolhead board:** BTT EBB36 Gen 2, on CAN. See "Toolhead board: BTT's CAN boards compared".
 - **A/B drive:** all-wheel drive, with thebrain's four 0.9° motors, using the aTinyShellScript v2.4 AWD design (sold as the LDO CNC AWD kit). See "Motors" and "All-wheel drive".
@@ -32,8 +33,7 @@ All by the owner on 2026-11-29.
 ## Still open
 
 - **Eddy Duo's fit on the Chariot's BTT Eddy mount,** which the Chariot manual does not name, and the probe's offsets from the nozzle.
-- **Eddy on USB or CAN.** Proposed: USB. See "X carriage and probe mount".
-- **Nozzle-touch Z endstop.** The owner will keep it if it has value. Proposed: keep it. See "X carriage and probe mount".
+- **CAN bus layout.** See "CAN bus".
 - **Which fans are on hand.** The owner probably has most or all of them.
 - **Toolhead wiring.** A CAN umbilical removes the X and Y cable chains and most of the high-flex wire in the list below. Assumed here.
 - **Display.** KlipperScreen on an existing touchscreen in place of the Mini 12864.
@@ -117,7 +117,7 @@ The owner found a Manta M8P on 2026-11-29 and will use it in place of the Octopu
 What follows from that:
 
 - **The donors' Pi 4 boards are not needed** for this printer. A CM4 Lite has no storage of its own and boots from a microSD card in the Manta's slot.
-- **USB ports are off by default with a CM4.** The manual says to add `dtoverlay=dwc2,dr_mode=host` to the Pi's `config.txt` to turn the Manta's USB hub on. The Eddy Duo in USB mode and a USB CAN adapter both need that.
+- **USB ports are off by default with a CM4.** The manual says to add `dtoverlay=dwc2,dr_mode=host` to the Pi's `config.txt` to turn the Manta's USB hub on. Flashing the Eddy Duo over USB and using a USB CAN adapter both need that.
 - **Firmware build**, from the manual: STM32G0B1, 8 KiB bootloader, 8 MHz crystal, USB on PA11/PA12. It is flashed from an SD card in the board's own slot (`firmware.bin`) or over USB.
 - **Pin map:** Klipper ships a sample for this exact board, `generic-bigtreetech-manta-m8p-v1.1.cfg`.
 - **Drivers named as supported:** TMC5160, TMC2209, TMC2225, TMC2226, TMC2208, TMC2130 and several step/dir types. The TMC2240 is not in the list. That does not prove it will not work, but it has not been checked.
@@ -134,9 +134,9 @@ The Downdraft has no probe mount of its own. Voron's current X carriage, the **C
 
 The owner agreed to the Chariot with its BTT Eddy mount on 2026-11-29, in place of the 2.4 R2's stock X carriage. Two things are not confirmed: that the Eddy Duo has the same mounting shape as the Eddy the manual names, and the probe's offsets from the nozzle. BTT's manual says to mount an Eddy 2 to 3 mm above the nozzle tip.
 
-**USB or CAN for the Eddy Duo.** Temperature compensation does not depend on the connection: BTT's manual gives it to the Eddy and the Eddy Duo and says only the Eddy Coil, the version wired to a toolhead board's I2C port, lacks it. Proposed: USB. The probe then has its own link to the host and adds nothing to the toolhead's CAN bus, and BTT says to load the CAN firmware while still on USB anyway, so USB is where it starts. It needs the Manta's USB hub turned on (see "Controller"). Not yet agreed.
+**The Eddy Duo runs on CAN** (owner, 2026-11-29). Temperature compensation does not depend on the connection: BTT's manual gives it to the Eddy and the Eddy Duo and says only the Eddy Coil, the version wired to a toolhead board's I2C port, lacks it. See "CAN bus" for what the choice brings with it.
 
-**Nozzle-touch Z endstop alongside the Eddy.** Proposed: keep it, and let the Eddy do the gantry levelling and the bed mesh. Reasoning, not a measurement:
+**The nozzle-touch Z endstop stays** (owner, 2026-11-29), and the Eddy does the gantry levelling and the bed mesh. Reasoning, not a measurement:
 
 - This is the stock Voron arrangement: the pin sets where the nozzle is, the probe only compares one point of the bed with another. An inductive probe's reading drifts with temperature, and an eddy probe is the same kind of sensor.
 - With the pin setting Z, first-layer height does not depend on the Eddy's temperature calibration, and a nozzle change needs no new offset because the nozzle itself touches the pin.
@@ -144,6 +144,25 @@ The owner agreed to the Chariot with its BTT Eddy mount on 2026-11-29, in place 
 - The Eddy can also home Z by itself, which BTT's manual describes. Both can be tried on the finished printer and compared by how much the first layer varies from start to start.
 
 This is not the arrangement that gave thebrain its start-to-start scatter. That came from a chain of three things (a dockable switch probe, the pin, and a calculated offset between them); here the nozzle homes on the pin directly.
+
+## CAN bus
+
+Two devices sit on it, both on the toolhead: the EBB36 Gen 2 and the Eddy Duo.
+
+From BTT's Eddy manual (read 2026-11-28):
+
+- The Eddy Duo's CAN firmware is a separate build: RP2040, flash chip `GENERIC_03H` with `CLKDIV 4`, CAN bus interface at 1000000 bit/s. BTT says to flash it while the probe is still in USB mode and then move the switch on the probe to CAN, so the probe needs a USB connection once.
+- Every device on the bus has to use the same speed. The manual's host setup is a `can0` interface at 1000000.
+- The probe runs on 5 V through a 4-pin, 1.5 mm pitch connector on a 2.5 m cable.
+- Its rated ambient temperature is 60°C or less. That matters in a closed chamber.
+
+From Klipper's sample config for the Manta M8P V1.1: the board's CAN connector is on PD12/PD13.
+
+Not worked out yet:
+
+- **What the bus starts from:** the Manta's own CAN connector, or the USB CAN adapter on hand.
+- **How the Eddy joins the bus.** It needs 5 V and the two CAN wires; the EBB36 runs on 24 V. Whether it taps the bus at the toolhead or has its own run back to the electronics bay is open.
+- **Termination.** A CAN bus wants a 120 Ω resistor at each of its two ends and nowhere else. With three devices, which two have theirs switched in depends on the layout above.
 
 ## Toolhead board: BTT's CAN boards compared
 
@@ -190,11 +209,11 @@ What it changes in this plan: the two Afterburner toolheads, their extruders and
 | NEMA17 motors, A and B | 4 | thebrain: OMC 17HM19-2004S, 0.9° | All-wheel drive. See "Motors". |
 | NEMA17 motors, Z | 4 | pinky: two Honey Badger 42HS48-25044A and two LDO 42STH48-2504AC, all 1.8° | See "Motors". |
 | Fans | | The owner's stock; "most if not all" are probably on hand | Two 5015 blowers and one 2510 for the Downdraft, three 60 mm for the electronics bay and exhaust. **Check** the 5015s' speed; the Downdraft documents advise the fastest version. |
-| CAN interface | 1 | USB CAN adapter, or the Manta's own CAN connector | Which one carries the toolhead board is not decided. |
-| Probe | 1 | BTT Eddy Duo | Replaces the inductive probe and its BAT85 diode. USB or CAN, set by a switch on the probe. Mount: see "X carriage and probe mount". |
+| CAN interface | 1 | USB CAN adapter, or the Manta's own CAN connector | See "CAN bus". |
+| Probe | 1 | BTT Eddy Duo | Replaces the inductive probe and its BAT85 diode. On CAN, set by a switch on the probe. Mount: see "X carriage and probe mount". |
 | Extruder | 1 | The owner's Orbiter 2 | |
 | Hotend | 1 | The owner's Dragon HF | |
-| Z endstop | 1 | Nozzle-touch pin | Same arrangement Voron uses. Proposed to stay alongside the Eddy. |
+| Z endstop | 1 | Nozzle-touch pin | Same arrangement Voron uses. Stays alongside the Eddy. |
 | X and Y endstop switches | 2 | Existing switches | **Check** they are the D2F type the printed parts hold. |
 | 24 V power supply | 1 | Either printer's supply | Voron specifies 200 W, because the bed is mains heated. **Check** the model and rating. |
 | Power relay | 1 | Existing GPIO relay | Optional on a Voron. |
