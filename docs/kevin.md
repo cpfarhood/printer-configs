@@ -133,7 +133,7 @@ Everything below was measured from the host. The owner was at the machine and co
 | Unload button | Works. `UNLOAD_FILAMENT` heats the hotend to 185°C first (about 45 s from cold) and only then retracts, so nothing seems to happen at first. |
 | Extruder | Retracted 105 mm on unload and took a 30 mm extrude at 200°C without an error. What came out of the nozzle was not looked at. |
 
-**Probe Z offset: 3.269 mm.** The owner's paper test on 2026-11-28 (bed at 60°C, nozzle at 150°C, bed centre) gave 3.249, and the owner then asked for 0.02 mm closer to the bed.
+**Probe Z offset: 3.282 mm.** The owner's paper test on 2026-11-28 (bed at 60°C, nozzle at 150°C, bed centre) gave 3.249, and the owner then asked for 0.02 mm closer to the bed (3.269). On 2026-11-29, after a day of prints at 3.269, the owner judged the first layer a little high and asked for 5 to 8% closer: 0.013 mm, which is 6.5% of the 0.2 mm first layer. A larger number puts the nozzle closer to the bed. The change is about twice the probe's repeatability, so one first layer may not show it.
 
 The PID values and the Z offset live only in the `SAVE_CONFIG` block of the host's `printer.cfg`. If the host is rebuilt, type them back in from here. A saved `[bed_mesh default]` profile sits there too; nothing loads it, since every print takes its own mesh.
 
