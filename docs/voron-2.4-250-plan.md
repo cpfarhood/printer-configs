@@ -20,20 +20,19 @@ The Mercury machines print 370 × 370 today. The owner's enclosed printer has a 
 All by the owner on 2026-11-29.
 
 - **Size:** 250 mm.
-- **Toolhead:** Voron Downdraft, dual 5015 variant, with an Orbiter 2 extruder. See "Toolhead" below for what that brings with it.
+- **Toolhead:** Voron Downdraft, dual 5015 variant, with an Orbiter 2 extruder and a Dragon HF hotend. The owner has both. See "Toolhead" below for what that brings with it.
 - **Probe:** the BTT Eddy Duo that arrived on 2026-11-28.
-- **A/B drive:** all-wheel drive, with thebrain's four 0.9° motors. See "Motors" and "All-wheel drive".
+- **A/B drive:** all-wheel drive, with thebrain's four 0.9° motors, using the aTinyShellScript v2.4 AWD design (sold as the LDO CNC AWD kit). See "Motors" and "All-wheel drive".
 - **Controller:** a BTT Manta M8P V1.1 the owner found, in place of the Octopus V1.1, with a Raspberry Pi CM4 Lite as the host. See "Controller".
-- **Hotend:** Dragon HF.
 - **Z motors:** pinky's four 1.8° motors.
 - **Bed plate:** not ordered yet. An ATP5 plate had been planned for pinky at its 370 mm size; this build needs 250 × 250 mm.
 
 ## Still open
 
-- **Which all-wheel-drive design.** The owner has not chosen. See "All-wheel drive" for what was found. Its parts are not in the lists below.
-- **Eddy mount.** The Downdraft has no probe mount of its own, so the Eddy hangs off the X carriage. The mount and its offsets have not been worked out, and neither has whether the nozzle-touch Z endstop stays.
-- **What is already on hand** of the Downdraft's parts. The owner probably has most or all of the fans; the Orbiter 2 and the Dragon HF were not mentioned.
-- **Toolhead board.** The Mellow Fly SHT42 on hand bolts to the back of a NEMA17 motor, which an Orbiter 2 does not have, and the Downdraft's board mounts are for 36 mm boards and the two-part Stealthburner boards. A 36 mm board or a custom bracket is needed.
+- **X carriage and Eddy mount.** Proposed: the Voron Chariot carriage with its BTT Eddy mount. See "X carriage and probe mount". Not yet agreed, and the Eddy Duo's fit on that mount is not confirmed.
+- **Eddy on USB or CAN,** and whether the nozzle-touch Z endstop stays alongside it.
+- **Which fans are on hand.** The owner probably has most or all of them.
+- **Toolhead board.** The owner expects to pick a BTT CAN board. The Mellow Fly SHT42 on hand bolts to the back of a NEMA17 motor, which an Orbiter 2 does not have. The Downdraft has mounts for 36 mm boards and for the two-part Stealthburner boards; BTT's CAN boards of those shapes are the EBB36 and the EBB SB2209 or SB2240 (names from BTT's board repository; which revision, and how each sits on a Downdraft, not checked).
 - **Toolhead wiring.** A CAN umbilical removes the X and Y cable chains and most of the high-flex wire in the list below. Assumed here.
 - **Display.** KlipperScreen on an existing touchscreen in place of the Mini 12864.
 
@@ -77,7 +76,23 @@ A stock 2.4 has two A/B motors at the back and idlers at the front. Driving the 
 | Fourbie (MakerBogans) | AWD with rails on top of the extrusions and a carbon tube X beam | Built around the VZ printhead's belt spacing. Not for a Downdraft. |
 | Mammoth-3D AWD gantry | A full gantry | Published for 300 and 350 mm only. |
 
-Of these, only the first keeps the Downdraft and the stock gantry parts. With thebrain's NEMA17 motors at the front it costs the two front corners of a 250 mm bed.
+Of these, only the first keeps the Downdraft and the stock gantry parts. With thebrain's NEMA17 motors at the front it costs the two front corners of a 250 mm bed. **The owner chose it on 2026-11-29.**
+
+Its parts list for NEMA17 motors, from its documents. How this overlaps with the stock list's idler bearings and belts has not been worked out, and its plates and printed parts are extra:
+
+| Part | Qty |
+|---|---|
+| Front and rear motor plates and tensioner plates | 1 set, as the LDO CNC kit or cut from 3 mm aluminium to its drawings |
+| F695-2RS bearing | 16 |
+| F623-2RS bearing | 12 |
+| M5×30 screw and M5 nut | 2 each |
+| 20 mm M3 standoffs or machined pins | 6 |
+| M3×8 screw | 12 |
+| M3×30 screw | 16 |
+| GT2 6 mm belt | New A/B belts; the stock lengths in this plan do not apply |
+| Printed parts | From the design's `STL/NEMA17/MetalPlates` folder |
+
+In the config it is one more stepper on each belt. Its documents say to test each with `STEPPER_BUZZ`, and to find by careful testing how large an exclusion zone each front corner needs in the slicer.
 
 Sources: printer-docs.pages.dev/v2.4/awd, github.com/aTinyShellScript/v2.4_AWD, github.com/Monolith3D/LDO_Monolith_Gantry_Kits, github.com/Monolith3D/Toolheads_for_Monolith, github.com/MakerBogans/Fourbie, github.com/mammoth-3D/Mammoth-FDM-MODs.
 
@@ -107,6 +122,16 @@ What follows from that:
 - The eight TMC2209s move over from the Octopus.
 - Not recorded: whether this CM4 has wireless, and its memory size. The Manta has a wired network port.
 
+## X carriage and probe mount
+
+The Downdraft has no probe mount of its own. Voron's current X carriage, the **Chariot** (github.com/VoronDesign/voron-chariot, manual dated 2026-10-26, read 2026-11-29), has:
+
+- Toolheads attach to it "in the Stealthburner / Clockwork 2 / DownDraft style" (Voron's hardware page).
+- It carries one probe mount, chosen from four printed options: Beacon or Cartographer style eddy probes, **the BTT Eddy**, Klicky, or a Pinda style probe. The BTT Eddy mount has its own page in the assembly manual and its own line in the parts list.
+- It slides onto an MGN12 carriage, which is what a 2.4's X rail has.
+
+So the proposal is the Chariot with its BTT Eddy mount, in place of the 2.4 R2's stock X carriage. Two things are not confirmed: that the Eddy Duo has the same mounting shape as the Eddy the manual names, and the probe's offsets from the nozzle. BTT's manual says to mount an Eddy 2 to 3 mm above the nozzle tip.
+
 ## Toolhead: Voron Downdraft
 
 From the Downdraft's own documents (github.com/VoronDesign/voron-downdraft, read 2026-11-27):
@@ -132,7 +157,9 @@ What it changes in this plan: the two Afterburner toolheads, their extruders and
 | NEMA17 motors, Z | 4 | pinky: two Honey Badger 42HS48-25044A and two LDO 42STH48-2504AC, all 1.8° | See "Motors". |
 | Fans | | The owner's stock; "most if not all" are probably on hand | Two 5015 blowers and one 2510 for the Downdraft, three 60 mm for the electronics bay and exhaust. **Check** the 5015s' speed; the Downdraft documents advise the fastest version. |
 | CAN interface | 1 | USB CAN adapter, or the Manta's own CAN connector | Which one carries the toolhead board is not decided. |
-| Probe | 1 | BTT Eddy Duo | Replaces the inductive probe and its BAT85 diode. USB or CAN, set by a switch on the probe. Mount not worked out. |
+| Probe | 1 | BTT Eddy Duo | Replaces the inductive probe and its BAT85 diode. USB or CAN, set by a switch on the probe. Mount: see "X carriage and probe mount". |
+| Extruder | 1 | The owner's Orbiter 2 | |
+| Hotend | 1 | The owner's Dragon HF | |
 | Z endstop | 1 | Nozzle-touch pin | Same arrangement Voron uses. Whether to keep it alongside the Eddy is not decided. |
 | X and Y endstop switches | 2 | Existing switches | **Check** they are the D2F type the printed parts hold. |
 | 24 V power supply | 1 | Either printer's supply | Voron specifies 200 W, because the bed is mains heated. **Check** the model and rating. |
@@ -213,17 +240,32 @@ Quantities from the Downdraft's parts list. Anything already bought for pinky's 
 
 | Part | Qty | Notes |
 |---|---|---|
-| Orbiter 2 extruder | 1 | |
-| Dragon HF hotend | 1 | |
 | 2510 axial fan, 24 V | 1 | Hotend fan |
 | 5015 blower, 24 V | 2 | Only if the two existing ones are too slow |
-| Toolhead board, 36 mm, CAN | 1 | With an input the chosen probe can use, if the probe is wired through it |
+| BTT CAN toolhead board | 1 | A 36 mm one or a two-part Stealthburner one. See "Still open". |
 | Neopixels | 3 | |
 | M3 heat-set inserts | 14 | |
 | M3 square nuts (DIN 562) | 6 | |
 | M3 BHCS: ×6, ×8, ×12 | 4, 7, 2 | |
 | M3 SHCS: ×16, ×25, ×35 | 2, 2, 2 | |
 | M3×20 or M3×16 for the 5015 fans | 2 | ×20 with the fan spacer, ×16 without |
+
+### X carriage
+
+The Chariot's own parts list, with the BTT Eddy mount:
+
+| Part | Qty |
+|---|---|
+| M3 heat-set inserts | 16 |
+| M2×10 self-tapping SHCS | 1 |
+| M3×6 BHCS | 2 |
+| M3×8 BHCS | 4 |
+| M3×8 SHCS | 8 |
+| M3×16 SHCS | 4 |
+| M3×20 BHCS | 2 |
+| M3×30 SHCS | 2 |
+| Makerbeam XL T-slot nut | 2 |
+| M3 washer | 2 |
 
 ### Enclosure
 
@@ -266,7 +308,7 @@ Thread locker, rail grease (Mobil EP1 or EP2), PTFE tube, cable ties.
 
 ### Printed parts
 
-The Voron 2.4 R2 set without its Stealthburner toolhead, plus the Downdraft set for the chosen fan variant and hotend, in ABS or ASA, printed on the owner's enclosed printer. **Check** that the longest parts for a 250 mm build fit its bed.
+The Voron 2.4 R2 set without its Stealthburner toolhead and X carriage, plus the Chariot carriage with its BTT Eddy mount, the Downdraft set for the dual 5015 variant and the Dragon hotend, and the all-wheel-drive design's printed parts, in ABS or ASA, printed on the owner's enclosed printer. **Check** that the longest parts for a 250 mm build fit its bed.
 
 ## Not needed from the standard list
 
