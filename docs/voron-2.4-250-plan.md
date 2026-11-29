@@ -33,7 +33,8 @@ All by the owner on 2026-11-29.
 ## Still open
 
 - **Eddy Duo's fit on the Chariot's BTT Eddy mount,** which the Chariot manual does not name, and the probe's offsets from the nozzle.
-- **CAN bus layout.** See "CAN bus".
+- **Eddy Duo to toolboard cable,** and whether the Eddy Duo has a terminating resistor of its own. See "CAN bus".
+- **The Dragon HF's temperature sensor type** (thermistor or PT1000), for the toolboard's config.
 - **Which fans are on hand.** The owner probably has most or all of them.
 - **Toolhead wiring.** A CAN umbilical removes the X and Y cable chains and most of the high-flex wire in the list below. Assumed here.
 - **Display.** KlipperScreen on an existing touchscreen in place of the Mini 12864.
@@ -147,22 +148,36 @@ This is not the arrangement that gave thebrain its start-to-start scatter. That 
 
 ## CAN bus
 
-Two devices sit on it, both on the toolhead: the EBB36 Gen 2 and the Eddy Duo.
+The owner's choices on 2026-11-29: the bus runs from the Manta itself, and the Eddy Duo is cabled to the toolhead. Both turn out to be supported by the boards. Nothing here has been wired yet.
 
-From BTT's Eddy manual (read 2026-11-28):
+```
+Manta M8P V1.1  ──CAN pair──  EBB adapter board  ──power + CAN cable──  EBB36 Gen 2  ──passthrough port──  Eddy Duo
+  (bridge,                     (24 V in)                                 (120 Ω on)                         (switch at CAN)
+   120 Ω on)
+```
 
-- The Eddy Duo's CAN firmware is a separate build: RP2040, flash chip `GENERIC_03H` with `CLKDIV 4`, CAN bus interface at 1000000 bit/s. BTT says to flash it while the probe is still in USB mode and then move the switch on the probe to CAN, so the probe needs a USB connection once.
-- Every device on the bus has to use the same speed. The manual's host setup is a `can0` interface at 1000000.
-- The probe runs on 5 V through a 4-pin, 1.5 mm pitch connector on a 2.5 m cable.
-- Its rated ambient temperature is 60°C or less. That matters in a closed chamber.
+**Manta end.** From the V1.1 schematic (BTT's board repository): an MCP2542FD CAN transceiver, two 2-pin CAN connectors that carry only the two CAN wires, and a 120 Ω terminating resistor switched by jumper J14. Klipper can build this chip as a "USB to CAN bus bridge" with CAN on PD12/PD13, which are the pins Klipper's sample config names for this board. From Klipper's CAN documentation, bridge mode means:
 
-From Klipper's sample config for the Manta M8P V1.1: the board's CAN connector is on PD12/PD13.
+- The host sees the Manta as a CAN adapter (`can0`). The Manta's own MCU is then configured by `canbus_uuid`, not by a serial path.
+- `can0` needs an interface file with `allow-hotplug`, so it comes back after a firmware restart.
+- The bus speed is set when the firmware is built. Klipper recommends 1000000 in this mode.
+- It needs a working bus with at least one other device and both terminators in place, or even the Manta itself can show sporadic errors.
 
-Not worked out yet:
+**Toolhead board.** From the EBB36 Gen 2 manual (BTT wiki, manual v1.1 of October 2025):
 
-- **What the bus starts from:** the Manta's own CAN connector, or the USB CAN adapter on hand.
-- **How the Eddy joins the bus.** It needs 5 V and the two CAN wires; the EBB36 runs on 24 V. Whether it taps the bus at the toolhead or has its own run back to the electronics bay is open.
-- **Termination.** A CAN bus wants a 120 Ω resistor at each of its two ends and nowhere else. With three devices, which two have theirs switched in depends on the layout above.
+- It comes with a small adapter board that sits in the electronics bay and must not be bypassed, because part of the board's protection lives on it. 24 V goes into the adapter's input terminals, which are fused; the CAN pair from the Manta goes into its 2-pin connector marked H and L; one supplied cable then carries 24 V and CAN from the adapter's combined port up to the toolboard's XT30-style input.
+- A jumper on the toolboard selects CAN, and a second jumper switches in its 120 Ω terminator.
+- It has a passthrough port that follows the same selection. In CAN mode its four pins are 5 V, CAN L, CAN H and GND.
+
+**Eddy Duo.** BTT's Eddy manual has a wiring diagram for an Eddy Duo on an (older) EBB36 over CAN: the probe's four pins are 5 V, CAN L, CAN H and GND, with the probe's switch at CAN. The Gen 2's passthrough port supplies exactly those four on one connector, so the probe plugs into the toolboard and needs no cable of its own down the umbilical. Not confirmed: the passthrough port's connector type, and whether a ready-made cable fits between it and the probe's 1.5 mm pitch connector. A short cable may have to be made, checking each pin against both boards' markings.
+
+**Termination.** Klipper's documentation asks for exactly two 120 Ω resistors, one at each end. Here that is the Manta's jumper J14 and the EBB36's 120 Ω jumper, with the Eddy on a short branch off the toolboard. The check, from the same documentation: with the printer off, a meter across CAN H and CAN L should read about 60 Ω. Whether the Eddy Duo carries a terminator of its own is not known; a reading near 40 Ω would say it does.
+
+**Speed.** All three are built for 1000000: the Manta in bridge mode, the EBB36 (CAN on PB12/PB13) and the Eddy Duo. The Eddy's CAN firmware is a separate build (RP2040, flash chip `GENERIC_03H` with `CLKDIV 4`), and BTT says to flash it while the probe is still in USB mode and then move its switch to CAN, so the probe needs a USB connection once.
+
+Other facts from BTT's Eddy manual: the probe runs on 5 V, and its rated ambient temperature is 60°C or less.
+
+The USB CAN adapter and the Fly SHT42 from the donors are not needed.
 
 ## Toolhead board: BTT's CAN boards compared
 
@@ -183,13 +198,30 @@ From BTT's board repository (github.com/bigtreetech/EBB, its README and sample c
 
 What this toolhead needs from the board: an extruder driver for the Orbiter 2, a hotend heater output and sensor input for the Dragon HF, two fan outputs (the two 5015s share one, the 2510 takes the other), a neopixel output for three LEDs, an input for the X endstop, and an accelerometer. All four provide that. The Eddy Duo has its own connection and needs nothing from the board.
 
-**The owner chose the EBB36 Gen 2 on 2026-11-29.** A single 36 mm board is the simpler fit behind an Orbiter 2 than a two-part board laid out for the Stealthburner, and it uses the same chip family as the Manta. From BTT's sample config for it: the firmware is built for the STM32G0B1 with an 8 MHz crystal and CAN on PB12/PB13, and its accelerometer is a LIS2DW, so the config uses `[lis2dw]` where the other printers use `[adxl345]`. BTT keeps the Gen 2 manual on its wiki; it has not been read yet, so the heater current and connector types are still to confirm.
+**The owner chose the EBB36 Gen 2 on 2026-11-29.** A single 36 mm board is the simpler fit behind an Orbiter 2 than a two-part board laid out for the Stealthburner, and it uses the same chip family as the Manta. From BTT's sample config for it: the firmware is built for the STM32G0B1 with an 8 MHz crystal and CAN on PB12/PB13, and its accelerometer is a LIS2DW, so the config uses `[lis2dw]` where the other printers use `[adxl345]`. From the Gen 2 manual (BTT wiki, read 2026-11-29):
+
+| | EBB36 Gen 2 |
+|---|---|
+| Supply | 24 to 28 V, through its adapter board |
+| Hotend heater | 120 W (24 V, 5 A), screw terminals; the manual says not to tin the wire ends |
+| Hotend sensor | NTC thermistor or PT1000, with a 2.2 kΩ pull-up |
+| Extruder driver | TMC2209, with a thermistor under it for the driver's temperature |
+| Fans | FAN0 and FAN1 are 2-pin, FAN2 is 3-pin with a tachometer input. Each is set to 5 V or 24 V by jumper. |
+| Fan current | The specification table says 1 A in total; a note at the end says 1 A each at 24 V. Take 1 A in total until that is cleared up. |
+| Switch inputs | Two, labelled Filament and Endstop |
+| Other | RGB output for neopixels, a probe port, an I²C port, a LIS2DW accelerometer |
+| Chamber temperature | Tested to 75°C; a fan on the board is recommended above 60°C |
+| Firmware | STM32G0B1, 8 MHz crystal, CAN on PB12/PB13; no bootloader, or an 8 KiB one if Katapult is used |
+
+Proposed use of its ports on the Downdraft: FAN0 for the two 5015 part fans together, FAN2 for the 2510 hotend fan (its tachometer lets the firmware notice a stalled fan, if the fan has the third wire), the heater terminals and sensor input for the Dragon HF, RGB for the three neopixels, Endstop for the X endstop, the motor connector for the Orbiter 2, and the passthrough port for the Eddy Duo.
+
+The board expects to be grounded to a motor's metal body through its mounting holes. On a Downdraft it sits on a printed mount, so the manual's alternative applies: a wire from a mounting hole to the extruder motor's body.
 
 ## Toolhead: Voron Downdraft
 
 From the Downdraft's own documents (github.com/VoronDesign/voron-downdraft, read 2026-11-27):
 
-- It mounts on the CW2 carriage pattern and is listed as fitting the V2, so the standard 2.4 R2 X carriage takes it.
+- It mounts on the CW2 carriage pattern and is listed as fitting the V2.
 - Two variants: dual 4010 or dual 5015 part fans. The dual 5015 one "may incur a small loss of X travel depending on the width of the front idlers".
 - Hotend fan is a 2510 axial. The Dragon SF/HF uses the "Front Mount Low" part and the hotend mount marked DRGN; the documents suggest the optional fan spacer for hotends prone to heat creep and name the Dragon HF.
 - The native extruder pattern is the Orbiter v2. LGX Lite and Sherpa Mini patterns fit with a spacer.
@@ -209,7 +241,7 @@ What it changes in this plan: the two Afterburner toolheads, their extruders and
 | NEMA17 motors, A and B | 4 | thebrain: OMC 17HM19-2004S, 0.9° | All-wheel drive. See "Motors". |
 | NEMA17 motors, Z | 4 | pinky: two Honey Badger 42HS48-25044A and two LDO 42STH48-2504AC, all 1.8° | See "Motors". |
 | Fans | | The owner's stock; "most if not all" are probably on hand | Two 5015 blowers and one 2510 for the Downdraft, three 60 mm for the electronics bay and exhaust. **Check** the 5015s' speed; the Downdraft documents advise the fastest version. |
-| CAN interface | 1 | USB CAN adapter, or the Manta's own CAN connector | See "CAN bus". |
+| CAN interface | 1 | The Manta M8P itself, as a USB to CAN bridge | See "CAN bus". The donors' USB CAN adapter is left over. |
 | Probe | 1 | BTT Eddy Duo | Replaces the inductive probe and its BAT85 diode. On CAN, set by a switch on the probe. Mount: see "X carriage and probe mount". |
 | Extruder | 1 | The owner's Orbiter 2 | |
 | Hotend | 1 | The owner's Dragon HF | |
@@ -284,7 +316,7 @@ The Ender 5 Plus frames do not supply these. Voron advises against V-slot extrus
 | Crimp terminals and ferrules | set | Spade, fork and ring terminals for the mains and bed wiring |
 | Bed wiring connector, 3-pin | 1 pair | |
 | 18 AWG and 20 AWG wire | 3 m each | |
-| CAN umbilical cable | 1 | In place of the X/Y cable chains and most of the 76 m of high-flex wire in the standard list |
+| CAN umbilical cable | 1 | In place of the X/Y cable chains and most of the 76 m of high-flex wire in the standard list. The EBB36 Gen 2's manual describes a supplied power and CAN cable; **check** its length against the run from the electronics bay to the toolhead. |
 | Z cable chain, 10 × 15 mm, about 450 mm | 1 | Carries the A/B motor and endstop wiring up to the moving gantry; the bed does not move on a 2.4 |
 
 ### Toolhead
@@ -295,7 +327,7 @@ Quantities from the Downdraft's parts list. Anything already bought for pinky's 
 |---|---|---|
 | 2510 axial fan, 24 V | 1 | Hotend fan |
 | 5015 blower, 24 V | 2 | Only if the two existing ones are too slow |
-| BTT EBB36 Gen 2 | 1 | |
+| BTT EBB36 Gen 2 | 1 | With its adapter board and cable |
 | Neopixels | 3 | |
 | M3 heat-set inserts | 14 | |
 | M3 square nuts (DIN 562) | 6 | |
@@ -376,7 +408,7 @@ The Voron 2.4 R2 set without its Stealthburner toolhead and X carriage, plus the
 1. Length of each MGN12H rail.
 2. Model and rating of each 24 V supply.
 3. The motor models, read from their labels: the table under "Motors" comes from config comments.
-4. Hotend model and thermistor type on each toolhead, and the speed of each 5015 fan.
+4. The Dragon HF's temperature sensor type, and the speed of each 5015 fan.
 5. Count and type of pulleys, toothed idlers and F695 bearings.
 6. Length of thebrain's new 6 mm belts.
 7. Whether the CM4 has wireless, and its memory size.
