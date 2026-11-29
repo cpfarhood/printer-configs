@@ -23,6 +23,7 @@ All by the owner on 2026-11-29.
 - **Toolhead:** Voron Downdraft, dual 5015 variant, with an Orbiter 2 extruder and a Dragon HF hotend. The owner has both. See "Toolhead" below for what that brings with it.
 - **Probe:** the BTT Eddy Duo that arrived on 2026-11-28.
 - **X carriage:** Voron Chariot, with its BTT Eddy mount. See "X carriage and probe mount".
+- **Toolhead board:** BTT EBB36 Gen 2, on CAN. See "Toolhead board: BTT's CAN boards compared".
 - **A/B drive:** all-wheel drive, with thebrain's four 0.9° motors, using the aTinyShellScript v2.4 AWD design (sold as the LDO CNC AWD kit). See "Motors" and "All-wheel drive".
 - **Controller:** a BTT Manta M8P V1.1 the owner found, in place of the Octopus V1.1, with a Raspberry Pi CM4 Lite as the host. See "Controller".
 - **Z motors:** pinky's four 1.8° motors.
@@ -34,7 +35,6 @@ All by the owner on 2026-11-29.
 - **Eddy on USB or CAN.** Proposed: USB. See "X carriage and probe mount".
 - **Nozzle-touch Z endstop.** The owner will keep it if it has value. Proposed: keep it. See "X carriage and probe mount".
 - **Which fans are on hand.** The owner probably has most or all of them.
-- **Toolhead board.** The owner expects to pick a BTT CAN board. See "Toolhead board: BTT's CAN boards compared".
 - **Toolhead wiring.** A CAN umbilical removes the X and Y cable chains and most of the high-flex wire in the list below. Assumed here.
 - **Display.** KlipperScreen on an existing touchscreen in place of the Mini 12864.
 
@@ -164,7 +164,7 @@ From BTT's board repository (github.com/bigtreetech/EBB, its README and sample c
 
 What this toolhead needs from the board: an extruder driver for the Orbiter 2, a hotend heater output and sensor input for the Dragon HF, two fan outputs (the two 5015s share one, the 2510 takes the other), a neopixel output for three LEDs, an input for the X endstop, and an accelerometer. All four provide that. The Eddy Duo has its own connection and needs nothing from the board.
 
-Proposed: an **EBB36**, the Gen 2 if it can be had and otherwise the V1.2. A single round board is the simpler fit behind an Orbiter 2 than a two-part board laid out for the Stealthburner, and it uses the same chip family as the Manta. The SB2240's stronger driver is not needed for an Orbiter 2. Not yet agreed.
+**The owner chose the EBB36 Gen 2 on 2026-11-29.** A single 36 mm board is the simpler fit behind an Orbiter 2 than a two-part board laid out for the Stealthburner, and it uses the same chip family as the Manta. From BTT's sample config for it: the firmware is built for the STM32G0B1 with an 8 MHz crystal and CAN on PB12/PB13, and its accelerometer is a LIS2DW, so the config uses `[lis2dw]` where the other printers use `[adxl345]`. BTT keeps the Gen 2 manual on its wiki; it has not been read yet, so the heater current and connector types are still to confirm.
 
 ## Toolhead: Voron Downdraft
 
@@ -276,7 +276,7 @@ Quantities from the Downdraft's parts list. Anything already bought for pinky's 
 |---|---|---|
 | 2510 axial fan, 24 V | 1 | Hotend fan |
 | 5015 blower, 24 V | 2 | Only if the two existing ones are too slow |
-| BTT CAN toolhead board | 1 | An EBB36 is proposed. See the comparison above. |
+| BTT EBB36 Gen 2 | 1 | |
 | Neopixels | 3 | |
 | M3 heat-set inserts | 14 | |
 | M3 square nuts (DIN 562) | 6 | |
@@ -364,4 +364,4 @@ The Voron 2.4 R2 set without its Stealthburner toolhead and X carriage, plus the
 
 ## What changes in this repo if it is built
 
-A new frame file for the 2.4 (CoreXY with two motors on each of A and B, four Z motors and `[quad_gantry_level]` in place of `[z_tilt]`), a pin map for the Manta M8P V1.1 (from Klipper's sample for the board) and its firmware build settings, and a notes page for the new printer. The macro files can carry over. The toolhead and probe files will be new: a Downdraft on a 36 mm board, and the Eddy. The OrcaSlicer presets need a 250 mm bed and a mains bed's temperatures.
+A new frame file for the 2.4 (CoreXY with two motors on each of A and B, four Z motors and `[quad_gantry_level]` in place of `[z_tilt]`), a pin map for the Manta M8P V1.1 (from Klipper's sample for the board) and its firmware build settings, and a notes page for the new printer. The macro files can carry over. The toolhead and probe files will be new: a Downdraft on an EBB36 Gen 2, and the Eddy. The OrcaSlicer presets need a 250 mm bed and a mains bed's temperatures.
