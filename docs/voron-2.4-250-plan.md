@@ -27,7 +27,7 @@ All by the owner on 2026-11-29.
 - **Toolhead board:** BTT EBB36 Gen 2, on CAN. See "Toolhead board: BTT's CAN boards compared".
 - **A/B drive:** all-wheel drive, with four 0.9° OMC 17HM19-2004S motors (one from thebrain and three to buy, see "Motors"), using the aTinyShellScript v2.4 AWD design (sold as the LDO CNC AWD kit). See "Motors" and "All-wheel drive".
 - **Controller:** the BTT Octopus V1.1, with one of the donors' Raspberry Pi boards as the host. The Manta M8P and CM4 Lite named here earlier in the day go to the Voron V0 instead. See "Controller".
-- **Z motors:** pinky's four 1.8° motors.
+- **Z motors:** pinky's four 1.8° motors. The owner is now leaning towards buying Galileo 2 Z drives if the build goes ahead; see "Motors".
 - **Bed plate:** not ordered yet. An ATP5 plate had been planned for pinky at its 370 mm size; this build needs 250 × 250 mm.
 
 ## Still open
@@ -55,6 +55,14 @@ A stock 2.4 needs two for A/B and four for Z. Voron's own list is 1.8° motors i
 **Decided: all four 0.9° motors on A and B (all-wheel drive), pinky's four 1.8° motors on Z.** That uses all eight, with no spares.
 
 **Changed later on 2026-11-29:** three of thebrain's four 0.9° motors go to the Voron V0's Pandora's Box conversion first, for its direct-drive Z. The owner will buy three more of the same model (about $23 each, the owner's figure) if and when this build starts. thebrain cannot print once they are out.
+
+**Galileo 2 Z drives, the owner's leaning on 2026-11-29, not ordered.** These are LDO kits built around a 9:1 planetary gearbox, in place of the stock 80:16 belted Z drives. What is known, from KB-3D's listings read that day:
+
+- Two versions: G2Z, and G2ZXL with more holding torque. The listings point small 2.4s at the G2Z and describe the XL as best for 300 mm and larger builds or heavier loads. This build is 250 mm.
+- About $30 each on sale (regular $36.99 for the G2Z, $39.99 for the XL); four are needed.
+- At 9:1 with a 20-tooth pulley a 1.8° motor's full step is about 0.022 mm, against 0.04 mm for the stock drive.
+- The listing says the G2Z lets the gantry drop as much as or more than the stock drives on large printers, so it is not a fix for that.
+- The kits are described as a gearbox and stepper. If the stepper is in the box, pinky's four 1.8° motors are freed, which reopens what to buy for A/B. Not confirmed, and the Galileo 2 documents have not been read for which stock Z parts drop off the buy list.
 
 Why the 0.9° motors belong on A/B and not on Z:
 
