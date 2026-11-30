@@ -25,7 +25,7 @@ All by the owner on 2026-11-29.
 - **Z endstop:** the nozzle-touch pin stays, alongside the Eddy.
 - **X carriage:** Voron Chariot, with its BTT Eddy mount. See "X carriage and probe mount".
 - **Toolhead board:** BTT EBB36 Gen 2, on CAN. See "Toolhead board: BTT's CAN boards compared".
-- **A/B drive:** all-wheel drive, with thebrain's four 0.9° motors, using the aTinyShellScript v2.4 AWD design (sold as the LDO CNC AWD kit). See "Motors" and "All-wheel drive".
+- **A/B drive:** all-wheel drive, with four 0.9° OMC 17HM19-2004S motors (one from thebrain and three to buy, see "Motors"), using the aTinyShellScript v2.4 AWD design (sold as the LDO CNC AWD kit). See "Motors" and "All-wheel drive".
 - **Controller:** the BTT Octopus V1.1, with one of the donors' Raspberry Pi boards as the host. The Manta M8P and CM4 Lite named here earlier in the day go to the Voron V0 instead. See "Controller".
 - **Z motors:** pinky's four 1.8° motors.
 - **Bed plate:** not ordered yet. An ATP5 plate had been planned for pinky at its 370 mm size; this build needs 250 × 250 mm.
@@ -53,6 +53,8 @@ What the two machines have. The models are from comments in the config files; th
 A stock 2.4 needs two for A/B and four for Z. Voron's own list is 1.8° motors in all six places.
 
 **Decided: all four 0.9° motors on A and B (all-wheel drive), pinky's four 1.8° motors on Z.** That uses all eight, with no spares.
+
+**Changed later on 2026-11-29:** three of thebrain's four 0.9° motors go to the Voron V0's Pandora's Box conversion first, for its direct-drive Z. The owner will buy three more of the same model (about $23 each, the owner's figure) if and when this build starts. thebrain cannot print once they are out.
 
 Why the 0.9° motors belong on A/B and not on Z:
 
@@ -239,7 +241,7 @@ What it changes in this plan: the two Afterburner toolheads, their extruders and
 | Controller with 8 stepper outputs | 1 | BTT Octopus V1.1 | Eight driver sockets: four A/B and four Z fill it. The extruder runs from the toolhead board. |
 | Stepper drivers | 8 | The eight TMC2209s on the Octopus | Four for Z and four for A/B. See "Motors". The two TMC2240s ordered on 2026-11-25 are spare. |
 | Host | 1 | One of the donors' Raspberry Pi 4 boards | On USB to the Octopus. The other is left over. |
-| NEMA17 motors, A and B | 4 | thebrain: OMC 17HM19-2004S, 0.9° | All-wheel drive. See "Motors". |
+| NEMA17 motors, A and B | 1 of 4 | thebrain: OMC 17HM19-2004S, 0.9° | All-wheel drive. The other three are on the buy list. See "Motors". |
 | NEMA17 motors, Z | 4 | pinky: two Honey Badger 42HS48-25044A and two LDO 42STH48-2504AC, all 1.8° | See "Motors". |
 | Fans | | The owner's stock; "most if not all" are probably on hand | Two 5015 blowers and one 2510 for the Downdraft, three 60 mm for the electronics bay and exhaust. **Check** the 5015s' speed; the Downdraft documents advise the fastest version. |
 | CAN interface | 1 | The Octopus itself, as a USB to CAN bridge | See "CAN bus". The donors' USB CAN adapter is left over. |
@@ -310,6 +312,7 @@ The Ender 5 Plus frames do not supply these. Voron advises against V-slot extrus
 
 | Part | Qty | Notes |
 |---|---|---|
+| NEMA17 motor, OMC 17HM19-2004S, 0.9° | 3 | Replaces the three of thebrain's that go to the Voron V0. See "Motors". |
 | Filtered mains inlet with fuse | 1 | 8 A fuse on 120 V mains, 4 A on 230 V |
 | Rocker switch, double pole, 16 A | 1 | |
 | 60 × 60 × 20 mm fan, 24 V | 3 | Electronics bay and exhaust |
