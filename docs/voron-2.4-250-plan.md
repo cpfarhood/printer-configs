@@ -19,6 +19,7 @@ The Mercury machines print 370 × 370 today. The owner's enclosed printer has a 
 
 All by the owner on 2026-11-29.
 
+- **Name:** Dr. Nefario. The fleet's names come from the same films: Gru (Bambu P1S), Stuart (Bambu A1 mini), kevin (V-Minion) and bob (the Voron V0).
 - **Size:** 250 mm.
 - **Toolhead:** Voron Downdraft, dual 5015 variant, with an Orbiter 2 extruder and a Dragon HF hotend. The owner has both. See "Toolhead" below for what that brings with it.
 - **Probe:** the BTT Eddy Duo that arrived on 2026-11-28, on CAN.
@@ -112,7 +113,7 @@ Sources: printer-docs.pages.dev/v2.4/awd, github.com/aTinyShellScript/v2.4_AWD, 
 
 ## Controller: BTT Octopus V1.1
 
-The Octopus V1.1 the owner already has runs this printer, with one of the donors' Raspberry Pi 4 boards as the host. For part of 2026-11-29 the plan used a Manta M8P V1.1 and a CM4 Lite the owner had found. The owner then gave that pair to the Pandora's Box conversion of the Voron V0 (slappysquirrel), a design laid out around a Manta M8P, and put the Octopus back here.
+The Octopus V1.1 the owner already has runs this printer, with one of the donors' Raspberry Pi 4 boards as the host. For part of 2026-11-29 the plan used a Manta M8P V1.1 and a CM4 Lite the owner had found. The owner then gave that pair to the Pandora's Box conversion of the Voron V0 (bob, formerly slappysquirrel), a design laid out around a Manta M8P, and put the Octopus back here.
 
 From BTT's schematic and pin-out drawing (github.com/bigtreetech/BIGTREETECH-OCTOPUS-V1.0, whose notes say the V1.0 and V1.1 schematics are the same) and Klipper's sample config for the board, read 2026-11-29:
 
