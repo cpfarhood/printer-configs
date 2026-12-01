@@ -38,7 +38,7 @@ Where each cable goes on an SKR Mini E3 V3.0 for the config as it stands. Connec
 | BLTouch, all five wires | Z-PROBE (PC14, GND, PA1, PWR, GND) | `PC14` trigger, `PA1` control |
 | LED strip, 14 LEDs | Neopixel1 (GND, PA8, PWR) | `PA8` |
 | Filament sensor, filament-sense wire | Raspberry Pi header, GPIO6 (pin 31) | `rpi:gpio6` |
-| Filament sensor, unload-button wire | Raspberry Pi header, GPIO5 (pin 29) | `rpi:gpio5` |
+| Filament sensor, unload-button wire | Raspberry Pi header, GPIO5 (pin 29) | Moonraker `[button filament_unload]`, in the Moonraker config repository (Klipper's `rpi:gpio5` until 2026-11-30) |
 | Filament sensor, power and ground | Raspberry Pi header, 3.3V (pin 1 or 17) and GND (pin 30 or 34) | |
 | Power relay, signal wire | Raspberry Pi header, GPIO27 (pin 13) | Moonraker `[power printer]`, in the Moonraker config repository |
 
@@ -47,7 +47,7 @@ Where each cable goes on an SKR Mini E3 V3.0 for the config as it stands. Connec
 - **Check the Z-PROBE pin order against the board before powering up**: red on PWR, brown and black on the two GND pins. A BLTouch with power lights up and cycles its pin twice when the board is switched on, whatever the signal wires are doing.
 - **5 V for the BLTouch, TFT header and LED strip** comes through a jumper that selects the on-board 5 V supply or an external module. It has to be fitted for the probe and LEDs to have power.
 - **Fans run at the supply voltage.** Which supply this machine has is not recorded. The part fan and heatbreak fan plugs were found swapped on 2026-11-28 (heatbreak fan on FAN0) and were put right; with them swapped the heatbreak fan only runs when a print asks for part cooling.
-- **The filament sensor is an Orbiter filament sensor with four wires:** ground, 3.3 V, filament sense and unload button (its config file in this repository's history is the Orbiter sensor's, v2.2.04). The config reads both signals on the Pi's own pins through the host MCU service (`[mcu rpi]` in `printer-common.cfg`), so the sensor must be powered from the Pi's 3.3 V pin, not 5 V: the Pi's inputs are not 5 V tolerant. Before February 2024 the signals were on the board's I/O header (`PD4`, `PD5`), which has no power pins. The owner's harness is red, blue, green and yellow. The designer's page (orbiterprojects.com, read 2026-11-28) gives blue as ground, red as 3.3 V, green as filament sense and yellow as unload, so green goes to GPIO6 and yellow to GPIO5. That page also says 3.3 V is the recommended supply and advises against inputs pulled up to 5 V. Not yet checked against the sensor board itself.
+- **The filament sensor is an Orbiter filament sensor with four wires:** ground, 3.3 V, filament sense and unload button (its config file in this repository's history is the Orbiter sensor's, v2.2.04). Both signals are on the Pi's own pins: Klipper reads filament sense through the host MCU service (`[mcu rpi]` in `printer-common.cfg`), and since 2026-11-30 Moonraker reads the button (see "Filament button" under Host). So the sensor must be powered from the Pi's 3.3 V pin, not 5 V: the Pi's inputs are not 5 V tolerant. Before February 2024 the signals were on the board's I/O header (`PD4`, `PD5`), which has no power pins. The owner's harness is red, blue, green and yellow. The designer's page (orbiterprojects.com, read 2026-11-28) gives blue as ground, red as 3.3 V, green as filament sense and yellow as unload, so green goes to GPIO6 and yellow to GPIO5. That page also says 3.3 V is the recommended supply and advises against inputs pulled up to 5 V. Not yet checked against the sensor board itself.
 - **The printer's power is switched by a relay driven from the Pi** (GPIO27, with GPIO17 as a commented-out earlier choice, in the Moonraker config last edited 2024-10-14). The owner found one wire running to the relay on 2026-11-28: that is the signal. The relay needs its own supply and a ground shared with the Pi, and the Pi has to stay powered while the printer is off, so it cannot be fed from the mainboard. Which relay it is has not been recorded; a Pi pin can drive a relay module's input but not a bare relay coil.
 
 ### Raspberry Pi link
@@ -307,6 +307,17 @@ State afterwards:
 - **Never open a second connection with the printer's link token.** A repeat of that test, made after the server was fixed, was a second connection on the same token. The server closed both with code 4321, and the plugin logs "Shared auth_token detected. Shutting down" and stops reconnecting until its service is restarted. To check the connection, read `moonraker-obico.log` instead.
 - With no camera, the plugin logs a failed snapshot every couple of seconds and its video stream does not start. Failure detection needs a camera.
 
+### Filament button, 2026-11-30
+
+The owner wanted the filament sensor's button to switch the printer on, and only the button, not the filament-insert switch. Klipper cannot do that: it is stopped while the relay is off. So the button moved from Klipper's `[gcode_button filament_unload]` to a `[button filament_unload]` section in this printer's Moonraker file, which is read all the time.
+
+- **Printer off:** a press switches the relay on and Klipper starts. The owner pressed it on 2026-11-30: relay on, Klipper ready about five seconds later.
+- **Printer on and Klipper ready:** a press runs `UNLOAD_FILAMENT`, as before. Not yet pressed since the move. From off it therefore takes two presses to unload, the second once Klipper is up; a press in between does nothing.
+- The filament-insert switch (GPIO6) is still Klipper's and cannot switch anything on.
+- **Only one program can hold a pin.** Klipper's config must not name GPIO5 again while Moonraker has it, or Moonraker's button fails to load. The host MCU service keeps a pin claimed after Klipper stops, so when moving a pin from Klipper to Moonraker, restart Klipper with the new config (`FIRMWARE_RESTART`) before restarting Moonraker. `gpioinfo` on the host shows who holds each line.
+- **Restarting Moonraker switches the printer off** (`initial_state: off` on the relay). Do it between prints, with the hotend cool.
+- Moonraker's log does not record what asked for a power-on, so a press cannot be told from a click in Mainsail afterwards.
+
 ## Behaviour inherited from shared files
 
 - `startupinit` is False since 2026-11-28, as on thebrain: a Klipper start does not heat, home or sweep the bed. `warmonboot: 1` only takes effect if it is turned back on.
@@ -325,3 +336,4 @@ State afterwards:
 - The supply voltage (the fans run on it and work, so they match).
 - That the shared macros behave on mainline Klipper: they were last exercised on Kalico.
 - That pause, resume and cancel behave after the 2026-11-22 macro change.
+- That the filament button still unloads with the printer on, now that Moonraker reads it (2026-11-30).
