@@ -111,6 +111,7 @@ The host's `printer.cfg` includes, in order:
 3. `toolhead-kevin.cfg`
 4. `mainsail.cfg`
 5. `macros-common.cfg`, `macro-test_speed.cfg`, `macro-heat_soak.cfg`, `macro-wipe_line.cfg`, `macros-lazy_homing.cfg`, `macros-printer_power.cfg`
+6. `moonraker_obico_macros.cfg`, added by the Obico installer on 2026-11-29 (see "Host")
 
 Nothing else is in it apart from the `SAVE_CONFIG` block. The bring-up block it carried on 2026-11-28 (startup switched off, placeholder PID values and Z offset) was removed the same day once the config and `SAVE_CONFIG` held the real values.
 
@@ -282,6 +283,29 @@ State at the end of 2026-11-28:
 - **The power relay works** from Moonraker on GPIO27 and is left off. With `klipper` bound to the relay in Moonraker, the Klipper service stays stopped while the printer is off.
 - **The host had no route to the internet during the install.** Every outbound connection timed out, so the repositories and the plugin were copied over from another computer. The owner opened it up later the same day; `git fetch` from GitHub and the package mirrors answer now.
 - The camera service fails to start; no camera has been set up.
+
+### Obico, 2026-11-29
+
+The owner installed the Obico plugin for Klipper (`moonraker-obico`, v2.2.8) with its own installer and linked it to their self-hosted Obico server.
+
+What the installer put on the host:
+
+- The plugin in `~/moonraker-obico` with its own Python environment beside it, and a `moonraker-obico` system service.
+- `moonraker-obico.cfg` in the config folder. It holds the link token for the server, so it stays on the host and out of this repository.
+- `[include moonraker-obico-update.cfg]` at the end of `moonraker.conf` (an update-manager entry for the plugin) and `[include moonraker_obico_macros.cfg]` in `printer.cfg`, the latter a link into the plugin's folder. The macros are for layer-change reporting and re-linking.
+
+What it took to load them:
+
+- Klipper had restarted after the install and already had the macros.
+- Moonraker needed a restart to see the update entry and to manage the service. **A Moonraker restart switches the printer off:** the relay's `initial_state` is off, and Klipper stops with it. It was switched back on straight away because the nozzle was still at 90°C and the heatbreak fan stops with the power.
+- After that Moonraker lists `moonraker-obico` among its services and its update entry is valid.
+
+State afterwards:
+
+- The plugin reaches the server over HTTP and is linked (the server returns the printer's record).
+- **Its live connection to the server did not stay up at first.** The server accepted the connection, sent its first message, and closed it about half a second later with WebSocket code 1011 (an internal error on the server's side). A test connection from the host that sent nothing at all was closed the same way, so the cause was on the server. The owner fixed the server the same morning; since 10:27 the connection has held.
+- **Never open a second connection with the printer's link token.** A repeat of that test, made after the server was fixed, was a second connection on the same token. The server closed both with code 4321, and the plugin logs "Shared auth_token detected. Shutting down" and stops reconnecting until its service is restarted. To check the connection, read `moonraker-obico.log` instead.
+- With no camera, the plugin logs a failed snapshot every couple of seconds and its video stream does not start. Failure detection needs a camera.
 
 ## Behaviour inherited from shared files
 
