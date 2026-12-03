@@ -10,7 +10,7 @@ RatRig V-Minion, cartesian. Named `hellonurse` until 2026-11-28; the files were 
 |---|---|
 | Mainboard | BTT SKR Mini E3 V3.0: the owner said so on 2026-11-28 and the board's own boot message confirmed it the same day. The config has swapped boards before: it used this board's pins until 2024-02-04, was converted that day to a BTT SKR Pico (RP2040 `gpioNN` pins) and tuned on it for ten days, and was converted back on 2026-11-28 without a machine to test on. |
 | Host link | Pi UART (`/dev/ttyAMA0`, 250000 baud) through the board's TFT header |
-| Toolhead | EVA3 "Squirrelbrain" mod, Sherpa Mini extruder, CHC V6 hotend, 0.4 mm nozzle |
+| Toolhead | EVA3 "Squirrelbrain" mod, Sherpa Mini extruder, CHC V6 hotend, 0.3 mm nozzle (0.4 mm until 2026-12-03) |
 | Probe | BLTouch, also used as the Z endstop |
 | X/Y homing | Sensorless (TMC2209 virtual endstops), 40 mm/s |
 | Motors | X, Y and Z: OMC 17HM15-0904S (0.9°) per the config comments. Z is belted: 16-tooth pulley driving an 80-tooth one, 8 mm of travel per motor turn. |
@@ -134,7 +134,9 @@ Everything below was measured from the host. The owner was at the machine and co
 | Unload button | Works. `UNLOAD_FILAMENT` heats the hotend to 185°C first (about 45 s from cold) and only then retracts, so nothing seems to happen at first. |
 | Extruder | Retracted 105 mm on unload and took a 30 mm extrude at 200°C without an error. What came out of the nozzle was not looked at. |
 
-**Probe Z offset: 3.269 mm.** The owner's paper test on 2026-11-28 (bed at 60°C, nozzle at 150°C, bed centre) gave 3.249, and the owner then asked for 0.02 mm closer to the bed.
+**Probe Z offset: 3.308 mm**, from the owner's `PROBE_CALIBRATE` on 2026-12-03 after fitting the 0.3 mm nozzle (nozzle at 150°C, bed centre, saved with `SAVE_CONFIG`). The bed was not heated for it (21°C); the earlier values below were found with the bed at 60°C, so the first layer on a hot bed may want a small correction. Everything tuned on the 0.4 mm nozzle is to be redone: pressure advance (still 0), the flow caps in the slicer's filament presets, and the slicer's printer and process presets, which do not exist for 0.3 mm yet.
+
+History with the 0.4 mm nozzle: the owner's paper test on 2026-11-28 (bed at 60°C, nozzle at 150°C, bed centre) gave 3.249, and the owner then asked for 0.02 mm closer to the bed (3.269). On 2026-11-29, after a day of prints at 3.269, the owner judged the first layer a little high and asked for 5 to 8% closer: 0.013 mm, which is 6.5% of the 0.2 mm first layer. That gave 3.282; the owner asked for the same step again the same evening, giving 3.295. A larger number puts the nozzle closer to the bed. Each step is about twice the probe's repeatability, so one first layer may not show it.
 
 The PID values and the Z offset live only in the `SAVE_CONFIG` block of the host's `printer.cfg`. If the host is rebuilt, type them back in from here. A saved `[bed_mesh default]` profile sits there too; nothing loads it, since every print takes its own mesh.
 
