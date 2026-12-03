@@ -324,7 +324,7 @@ The owner wanted the filament sensor's button to switch the printer on, and only
 
 ### Holding the button: filament sensor off, and cooldown, 2026-12-03
 
-Written on 2026-12-03 at the owner's request; not yet loaded on the printer or pressed.
+Written and loaded on 2026-12-03 at the owner's request. Both macros were run from the console with the printer idle and cold, reading the strip's colour data and the sensor state back: the sensor went off and on, the blue end LEDs came back within 3 s of every effect being stopped, and `COOLDOWN` switched the printer off 30 s later. The button itself has not been pressed since, and nobody has yet looked at the colours on the strip.
 
 - **With the printer on, how long the button is held decides what it does:** under 1 s unloads, 2 to 5 s switches the filament sensor off or back on (`TOGGLE_FILAMENT_SENSOR`), and 5 s or more starts the cooldown (`COOLDOWN`). Both macros can also be typed in the console. A hold between 1 and 2 s does nothing, so letting go early does not start an unload. Moonraker measures the hold when the button is released, so nothing happens while it is still held. With the printer off, any press or hold only switches it on.
 - **Cooldown is the idle timeout's shutdown, started by hand:** motors and heaters off, part fan on full, and the printer switches itself off once the hotend and bed are both below 50°C. The strip flashes white once. It is refused during a print or a pause. Heating something again cancels the power-off, as it does after the idle timeout.
@@ -353,4 +353,4 @@ Written on 2026-12-03 at the owner's request; not yet loaded on the printer or p
 - That the shared macros behave on mainline Klipper: they were last exercised on Kalico.
 - That pause, resume and cancel behave after the 2026-11-22 macro change.
 - That the filament button still unloads with the printer on, now that Moonraker reads it (2026-11-30).
-- That a 2 s hold of the filament button switches the sensor off and on, that the blue end LEDs can be told apart from the strip's state colours, and that a 5 s hold starts the cooldown and the printer switches off once cool (2026-12-03).
+- The filament button's holds, by hand: 2 to 5 s switches the sensor off and on, 5 s or more starts the cooldown, and a short press still unloads. Also whether the blue end LEDs can be told apart from the strip's state colours (2026-12-03).
