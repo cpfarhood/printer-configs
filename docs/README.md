@@ -7,7 +7,7 @@ One file per printer. These hold what the config files can't: what hardware is a
 | thebrain | ZeroG Mercury One on an Ender 5 Plus | [thebrain.md](thebrain.md) | 2026-11-24 |
 | pinky | ZeroG Mercury One on an Ender 5 Plus | [pinky.md](pinky.md) | 2026-11-24 |
 | kevin | RatRig V-Minion | [kevin.md](kevin.md) | never (config only) |
-| slappysquirrel | Voron V0 / BoxZero | [slappysquirrel.md](slappysquirrel.md) | never (config only) |
+| bob | Voron V0 / BoxZero | [bob.md](bob.md) | never (config only) |
 
 [mercury-one-motion.md](mercury-one-motion.md) holds what applies to both Mercury machines: how their Y axis behaves on small moves, how to measure it, and what would change it.
 
