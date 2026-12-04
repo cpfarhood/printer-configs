@@ -4,6 +4,8 @@ ZeroG Mercury One conversion of an Ender 5 Plus. Sibling of [thebrain](thebrain.
 
 **Status, 2026-11-24:** on Kalico with a new probe. Homing, probing, Z calibration and a no-extrusion print all pass. It has not printed with filament since March 2025. The owner shelved it on 2026-11-24 with two things unresolved: its Y axis ignores moves under about ±0.07 mm, and its main board runs at 85–88°C. See "Open items".
 
+**Direction, 2026-11-29:** the owner is refocusing this machine and thebrain into a teardown and a rebuild as one Voron 2.4 with a 250 mm bed, which replaces the plan to return pinky to service on the Octopus. See [voron-2.4-250-plan.md](voron-2.4-250-plan.md). Not dismantled yet as far as these notes know.
+
 ## Host and software
 
 | Part | What is there |
