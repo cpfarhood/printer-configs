@@ -322,6 +322,18 @@ The owner wanted the filament sensor's button to switch the printer on, and only
 - **Restarting Moonraker switches the printer off** (`initial_state: off` on the relay). Do it between prints, with the hotend cool.
 - Moonraker's log does not record what asked for a power-on, so a press cannot be told from a click in Mainsail afterwards.
 
+### Holding the button: filament sensor off, and cooldown, 2026-12-03
+
+Written and loaded on 2026-12-03 at the owner's request. Both macros were run from the console with the printer idle and cold, reading the strip's colour data and the sensor state back: the sensor went off and on, the blue end LEDs came back within 3 s of every effect being stopped, and `COOLDOWN` switched the printer off 30 s later. The button itself has not been pressed since, and nobody has yet looked at the colours on the strip.
+
+- **With the printer on, how long the button is held decides what it does:** under 1 s unloads, 2 to 5 s switches the filament sensor off or back on (`TOGGLE_FILAMENT_SENSOR`), and 5 s or more starts the cooldown (`COOLDOWN`). Both macros can also be typed in the console. A hold between 1 and 2 s does nothing, so letting go early does not start an unload. Moonraker measures the hold when the button is released, so nothing happens while it is still held. With the printer off, any press or hold only switches it on.
+- **Cooldown is the idle timeout's shutdown, started by hand:** motors and heaters off, part fan on full, and the printer switches itself off once the hotend and bed are both below 50°C. The strip flashes white once. It is refused during a print or a pause. Heating something again cancels the power-off, as it does after the idle timeout.
+- **Sensor off means both halves:** no pause on runout and no `LOAD_FILAMENT` when filament is pushed in. Klipper switches the sensor on again at every start, so "off" lasts until the next restart or power-off.
+- **The LED strip shows the state.** Going off: three blue blinks, then the two end LEDs (1 and 14) stay blue for as long as the sensor is off. Going on: one green flash and the blue goes out. The sensor's own light cannot be used: it follows the sensor's switches and has no input from the printer (designer's page, read 2026-12-03; the schematic was not read).
+- The LED plugin adds effects that run together (read in its source at the installed checkout), so the blue sits on top of the state colour: on a yellow strip the end LEDs look pale blue, not pure blue. The shared macros stop every effect at each state change, so a timer puts the blue back every 3 s while the sensor is off; it can be missing for up to 3 s after a state change.
+- **After a start the strip is a plain yellow with no effect running** (`startupinit` is False), and an effect that stops leaves its LEDs dark. Found on the printer on 2026-12-03: the first version left the strip dark after a flash. When a flash ends with no state effect running, the strip's configured colour is now put back with `SET_LED`. That is done once per flash, not on the 3 s repeat, because `SET_LED` counts as activity for the idle timeout.
+- While `UNLOAD_FILAMENT` is running, Moonraker is waiting on it and handles further presses only afterwards.
+
 ## Behaviour inherited from shared files
 
 - `startupinit` is False since 2026-11-28, as on thebrain: a Klipper start does not heat, home or sweep the bed. `warmonboot: 1` only takes effect if it is turned back on.
@@ -341,3 +353,4 @@ The owner wanted the filament sensor's button to switch the printer on, and only
 - That the shared macros behave on mainline Klipper: they were last exercised on Kalico.
 - That pause, resume and cancel behave after the 2026-11-22 macro change.
 - That the filament button still unloads with the printer on, now that Moonraker reads it (2026-11-30).
+- The filament button's holds, by hand: 2 to 5 s switches the sensor off and on, 5 s or more starts the cooldown, and a short press still unloads. Also whether the blue end LEDs can be told apart from the strip's state colours (2026-12-03).
