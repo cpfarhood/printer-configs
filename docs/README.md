@@ -11,6 +11,8 @@ One file per printer. These hold what the config files can't: what hardware is a
 
 [mercury-one-motion.md](mercury-one-motion.md) holds what applies to both Mercury machines: how their Y axis behaves on small moves, how to measure it, and what would change it.
 
+[parts-bin.md](parts-bin.md) lists loose parts on hand that are not fitted to any printer.
+
 ## Keeping these useful
 
 - Date every measurement and say how it was taken. A number without a date goes stale silently.

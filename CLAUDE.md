@@ -32,6 +32,8 @@ Layers, by filename prefix:
 - `plugin-*.cfg`: the config section for an optional Klipper plugin. Include one only on a host where that plugin is installed, or Klipper will not start.
 - `screen-*.cfg`: KlipperScreen config, not Klipper.
 
+`parts/<printer>/<design>/` holds printable parts for one printer's build: ones customised for it (STLs, their source where there is one) and third-party mods it depends on. Each folder has a README giving where the design comes from, its licence, what was changed and how it was printed. Parts a build uses are kept here even when they come unchanged from a design's own official release: copy them under `upstream/` at their upstream paths, and record the source commit in the README (`parts/zerog/hydra/`, `parts/kevin/v-minion/`). Third-party files keep their own licence, which is often not this repo's GPL-3.0.
+
 ## Two per-printer variable mechanisms (keep in sync)
 
 The shared macros read printer-specific settings from two separate places:
