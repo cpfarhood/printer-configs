@@ -15,6 +15,7 @@ RatRig V-Minion, cartesian. Named `hellonurse` until 2026-11-28; the files were 
 | X/Y homing | Sensorless (TMC2209 virtual endstops), 40 mm/s |
 | Motors | X, Y and Z: OMC 17HM15-0904S (0.9°) per the config comments. Z is belted: 16-tooth pulley driving an 80-tooth one, 8 mm of travel per motor turn. |
 | Drivers | TMC2209, 0.6 A on X/Y/Z, 0.85 A on the extruder |
+| Accelerometer | BTT ADXL345 V2.0 on the toolhead, on USB to the Pi, fitted for good on 2026-12-06 (see "Accelerometer and input shaper") |
 | Extras | Filament switch sensor, filament unload button, 14-LED neopixel strip with LED effects |
 
 ## Wiring, per config
@@ -94,7 +95,7 @@ X and Y home on the TMC2209 stall signal at 40 mm/s with no retract. Measured on
 | Setting | Value |
 |---|---|
 | Travel | X -4…180, Y -6…185, Z -5…180 |
-| Speed / accel | 300 mm/s, 5000 mm/s² since 2026-11-28 (200 and 2000 before), the highest level the ladder that day ran clean. No input shaper is configured, so prints at the top of this will ring; the slicer profile decides how much is used. Homing still runs at 2000 mm/s²: the `G28` wrapper sets that for the duration, because the stall thresholds were tuned there. |
+| Speed / accel | 300 mm/s, 5000 mm/s² since 2026-11-28 (200 and 2000 before), the highest level the ladder that day ran clean. X has an input shaper since 2026-12-06 and Y (the bed) has none, so Y moves at the top of this will ring; the slicer profile decides how much is used. Homing still runs at 2000 mm/s²: the `G28` wrapper sets that for the duration, because the stall thresholds were tuned there. |
 | Bed mesh | 35,5 → 175,160 |
 | Hotend `max_temp` | 275°C (Generic 3950) |
 | Bed `max_temp` | 130°C |
@@ -219,6 +220,32 @@ The bed sits on three mounts in a triangle, adjusted with M4 screws (0.7 mm per 
 The first run, with the owner part-way through adjusting: left +0.100 mm, right front +0.006 mm, right back -0.145 mm, so the right front needed raising by 0.09 mm (an eighth of a turn counter-clockwise) and the right back by 0.24 mm (a third of a turn counter-clockwise).
 
 After the owner's adjustments the same afternoon (16:07): the three mounts within 0.03 mm of each other, mesh range 0.17 mm, tilt 0.07 mm across X and 0.03 mm along Y. What is left is the plate's own unevenness, about 0.10 mm, which no screw removes. One pass in between read 2.9 mm of tilt; the cause was not established and the next reading was back to normal, so treat a sudden large tilt as a seating problem before turning screws. The owner prefers tightening-only corrections: `SCREWS_TILT_CALCULATE DIRECTION=CW` gives them, using the lowest mount as the reference.
+
+## Accelerometer and input shaper, 2026-12-06
+
+A BTT ADXL345 V2.0 (an RP2040 and an ADXL345 on one small USB-C board) is fitted to the toolhead for good and plugged into the Pi. It is in `toolhead-kevin.cfg` as the MCU `btt_adxl345`. **Klipper does not start while it is unplugged, and stops if its USB link drops, a print included.** The toolhead moves in X and Z and the bed in Y, so this sensor measures X and Z only.
+
+**The board.**
+
+- **As delivered it did not show on USB**: nothing at all on most attempts, once a device that failed to identify itself. Plugged in with its BOOT button held it appeared as the chip's boot drive, and with Klipper's firmware on it both cables tried work. So the cause was whatever firmware it came with, not a cable.
+- **Firmware:** Klipper `v0.14.0-7`, built on the host for the RP2040 with no bootloader, USB, and the flash chip set to "GENERIC_03H with CLKDIV 4". That is what BTT's manual (revision of 2025-05-07) gives, and it is not Klipper's default. The USB serial number is set to `btt_acc`, the name BTT's sample config uses, so the device path names no chip id. Build settings are in `~/firmware-configs/config.accel` on the host and the output in `~/klipper/out-accel/`.
+- **Flashing needs no sudo here:** `make KCONFIG_CONFIG=$HOME/firmware-configs/config.accel OUT=out-accel/ flash FLASH_DEVICE=2e8a:0003 NOSUDO=1` with the board in boot mode.
+- **Pins** are from BTT's sample config (github.com/bigtreetech/ADXL345, commit `e2cfab0`).
+- **Orientation:** `axes_map: y, -z, -x`. Measured from one X move and one Z lift: a push towards +X shows on the chip's Y, and one towards +Z on the chip's X, negative. The Y entry follows from those two; nothing on the toolhead moves in Y to check it.
+- **Noise at rest:** 26 to 38 on each axis (Klipper's guide wants under 100).
+
+**Resonances,** both at the bed centre, 20 mm up, cold:
+
+| Axis | Test | Peaks | Fits (frequency, vibration left, smoothing) |
+|---|---|---|---|
+| X | Klipper's defaults: 5–135 Hz, `accel_per_hz` 60 | 73.2 and 82.4 Hz, a small one at 119 Hz | `ei` 90.0 Hz, 0.0%, 0.042; `mzv` 74.6 Hz, 1.2%, 0.039; `zv` 85.6 Hz, 11.8%, 0.027 |
+| Z | 5–100 Hz, `ACCEL_PER_HZ=7` | 30.5 Hz (largest), 45.8 and 88.5 Hz | `3hump_ei` 55.8 Hz, 3.2%, 0.290; `ei` 35.6 Hz, 5.7%, 0.260; `mzv` 27.2 Hz, 6.6%, 0.275 |
+
+- **Saved: X only,** `shaper_type_x: ei`, `shaper_freq_x: 90.0`. It covers both X peaks, and its fitted acceleration ceiling (14700 mm/s²) is far above the 5000 limit. Like the PID values it is in the `SAVE_CONFIG` block of the host's `printer.cfg`, written there by hand; the file as it was is kept beside it. No print has run with it yet.
+- **Z is measured but not shaped.** The Z test's default strength needs `max_z_accel` 1550, and kevin has 800, so it ran at under half strength. Treat its numbers as a first reading.
+- **Y is not measured** and has no shaper. It is the bed, so it needs a sensor on the bed. Y was the axis that gave out first in the speed tests of 2026-11-29.
+- Raw sweeps are on the host in `~/resonance-2026-12-06/`. Klipper's `calibrate_shaper.py` needs matplotlib, which is not installed; `~/shaper_fit.py <klipper dir> <raw file>` calls the same fitting code and prints the peaks and fits. `~/dir_check.py` reads the orientation from a recording of one X move and one Z lift.
+- After a test Klipper leaves the toolhead up to about 20 mm from the test point: this version sweeps the toolhead slowly from side to side while it shakes.
 
 
 ## Slicer profiles
@@ -353,4 +380,6 @@ Written and loaded on 2026-12-03 at the owner's request. Both macros were run fr
 - That the shared macros behave on mainline Klipper: they were last exercised on Kalico.
 - That pause, resume and cancel behave after the 2026-11-22 macro change.
 - That the filament button still unloads with the printer on, now that Moonraker reads it (2026-11-30).
+- A print with the X input shaper saved on 2026-12-06, and whether the accelerometer's USB link stays up through one (`bytes_retransmit` and `bytes_invalid` for `btt_adxl345` in `klippy.log`).
+- Y's resonance, with a sensor on the bed.
 - The filament button's holds, by hand: 2 to 5 s switches the sensor off and on, 5 s or more starts the cooldown, and a short press still unloads. Also whether the blue end LEDs can be told apart from the strip's state colours (2026-12-03).
